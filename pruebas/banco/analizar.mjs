@@ -14,7 +14,7 @@ const filas = [];
 for (const [nombre, e] of Object.entries(etiquetas)) {
   if (filtro && !nombre.includes(filtro)) continue;
   if (!e.ej || e.omitir) continue;
-  const f = `/home/claude/banco/kp/${nombre}.json.gz`;
+  const f = `${process.env.KP || '/home/claude/banco/kp'}/${nombre}.json.gz`;
   if (!fs.existsSync(f)) continue;
   const d = JSON.parse(zlib.gunzipSync(fs.readFileSync(f)));
   const frames = d.frames.map(([t, p]) => ({ t, puntos: p }));

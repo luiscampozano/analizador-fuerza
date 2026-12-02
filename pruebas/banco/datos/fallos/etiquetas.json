@@ -1,0 +1,47 @@
+{
+ "fallo_sentadilla_real12_app11_df8ff1a8": {
+  "ej": "sentadilla",
+  "reps": 12,
+  "app": 11
+ },
+ "fallo_remo_riel_real1_app2_b45b2d6d": {
+  "ej": "remo_riel",
+  "reps": 1,
+  "app": 2
+ },
+ "fallo_bulgara_mancuernas_real16_app5_baba227e": {
+  "ej": "bulgara_mancuernas",
+  "reps": 16,
+  "app": 5
+ },
+ "fallo_dominadas_real3_app1_e81403e1": {
+  "ej": "dominadas",
+  "reps": 3,
+  "app": 1
+ },
+ "fallo_press_banca_real10_app12_bd375cc2": {
+  "ej": "press_banca",
+  "reps": 10,
+  "app": 12
+ },
+ "fallo_hack_real9_app1_5d3936fe": {
+  "ej": "hack",
+  "reps": 9,
+  "app": 1
+ },
+ "fallo_hack_real7_app11_dbb03451": {
+  "ej": "hack",
+  "reps": 7,
+  "app": 11
+ },
+ "fallo_chin_up_real3_app6_a8fa922e": {
+  "ej": "chin_up",
+  "reps": 3,
+  "app": 6
+ },
+ "fallo_peso_muerto_sumo_real1_app4_c72552ee": {
+  "ej": "peso_muerto_sumo",
+  "reps": 1,
+  "app": 4
+ }
+}

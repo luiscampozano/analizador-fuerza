@@ -1,0 +1,253 @@
+{
+ "Remo inclinado 130 kg": {
+  "ej": "remo_riel",
+  "reps": 6,
+  "kg": 130.0
+ },
+ "VID_20240815_120104": {
+  "ej": "extension_cuadriceps",
+  "reps": 9
+ },
+ "VID_20240815_121337_DOLBY": {
+  "ej": "prensa_45",
+  "reps": 9
+ },
+ "VID_20240816_112614_DOLBY": {
+  "ej": "curl",
+  "reps": 11
+ },
+ "VID_20240816_113504": {
+  "ej": "curl_mancuernas",
+  "reps": 10
+ },
+ "VID_20240816_114248": {
+  "ej": "triceps_polea",
+  "reps": 10,
+  "omitir": true
+ },
+ "VID_20240816_115429_DOLBY": {
+  "ej": "curl_polea",
+  "reps": 8
+ },
+ "VID_20240819_104339": {
+  "ej": "hack",
+  "reps": 8
+ },
+ "VID_20240819_112258_DOLBY": {
+  "ej": "zancada",
+  "reps": 14
+ },
+ "VID_20240819_113132_DOLBY": {
+  "ej": "extension_cuadriceps",
+  "reps": 11
+ },
+ "VID_20240820_115211": {
+  "ej": "press_frances",
+  "reps": 9
+ },
+ "VID_20240820_122123": {
+  "ej": "triceps_polea_unilateral",
+  "reps": 11
+ },
+ "VID_20240822_110407_DOLBY": {
+  "ej": "remo_maquina",
+  "reps": 6
+ },
+ "VID_20240910_110119_DOLBY": {
+  "ej": "press_mancuernas",
+  "reps": 8
+ },
+ "VID_20240910_114054_DOLBY": {
+  "ej": "aperturas_mancuernas",
+  "reps": 6
+ },
+ "VID_20241104_114715_DOLBY": {
+  "ej": "curl_martillo",
+  "reps": 6
+ },
+ "VID_20241108_105418_DOLBY": {
+  "ej": "curl_polea",
+  "reps": 9
+ },
+ "VID_20250102_110556_DOLBY": {
+  "ej": "hip_thrust",
+  "reps": 5
+ },
+ "VID_20250228_105117_DOLBY": {
+  "ej": "curl_martillo_alterno",
+  "reps": 6,
+  "kg": 22.0
+ },
+ "VID_20250228_110013_DOLBY": {
+  "ej": "curl",
+  "reps": 6
+ },
+ "VID_20250303_112216_DOLBY": {
+  "ej": "sentadilla_sumo",
+  "reps": 11
+ },
+ "VID_20250304_123056": {
+  "ej": "press_hombro_mancuernas",
+  "reps": 6,
+  "kg": 34.0
+ },
+ "VID_20250307_104642_DOLBY": {
+  "ej": "jalon_unilateral",
+  "reps": 8
+ },
+ "VID_20250324_103859_DOLBY": {
+  "ej": "hack",
+  "reps": 7
+ },
+ "VID_20250324_112116_DOLBY": {
+  "ej": "belt_squat",
+  "reps": 8
+ },
+ "VID_20250324_122944": {
+  "ej": "hack",
+  "reps": 8
+ },
+ "VID_20250325_123426": {
+  "ej": "press_hombro_mancuernas",
+  "reps": 4
+ },
+ "VID_20250408_124940": {
+  "ej": "remo_mancuerna",
+  "reps": 4
+ },
+ "VID_20250408_125034": {
+  "ej": "encogimientos",
+  "reps": 9
+ },
+ "VID_20250408_125215": {
+  "ej": "jalon",
+  "reps": 7
+ },
+ "VID_20250425_121919": {
+  "ej": "pajaro",
+  "reps": 7
+ },
+ "VID_20250428_113427_DOLBY": {
+  "ej": "bulgara_mancuernas",
+  "reps": 8
+ },
+ "VID_20250428_122846": {
+  "ej": "bulgara_mancuernas",
+  "reps": 18
+ },
+ "VID_20250624_120805": {
+  "ej": "press_mancuernas",
+  "reps": 6,
+  "kg": 44.0
+ },
+ "VID_20250804_185423": {
+  "ej": "peso_muerto",
+  "reps": 5,
+  "kg": 180.0
+ },
+ "VID_20251017_190101": {
+  "ej": "remo_riel",
+  "reps": 6
+ },
+ "VID_20251020_174033_DOLBY": {
+  "ej": "sentadilla",
+  "reps": 3
+ },
+ "VID_20251020_174930_DOLBY": {
+  "ej": "sentadilla",
+  "reps": 1
+ },
+ "VID_20251020_175548_DOLBY": {
+  "ej": "sentadilla",
+  "reps": 1,
+  "kg": 190.0
+ },
+ "VID_20251020_180628_DOLBY": {
+  "ej": "sentadilla",
+  "reps": 2
+ },
+ "VID_20251027_174958_DOLBY": {
+  "ej": "sentadilla",
+  "reps": 5
+ },
+ "VID_20251027_180337_DOLBY": {
+  "ej": "sentadilla",
+  "reps": 5
+ },
+ "VID_20251106_163804_DOLBY": {
+  "ej": "peso_muerto",
+  "reps": 3
+ },
+ "VID_20251110_171057_DOLBY": {
+  "ej": "sentadilla",
+  "reps": 3
+ },
+ "VID_20251117_173901_DOLBY": {
+  "ej": "sentadilla",
+  "reps": 2
+ },
+ "VID_20260102_111556": {
+  "ej": "jalon",
+  "reps": 8
+ },
+ "VID_20260108_174457": {
+  "ej": "rack_pull",
+  "reps": 6
+ },
+ "VID_20260108_175310": {
+  "ej": "rack_pull",
+  "reps": 6
+ },
+ "VID_20260119_154141": {
+  "ej": "sentadilla",
+  "reps": 6
+ },
+ "VID_20260119_155708": {
+  "ej": "sentadilla",
+  "reps": 6
+ },
+ "VID_20260219_180804": {
+  "ej": "peso_muerto",
+  "reps": 2
+ },
+ "VID_20260219_182012": {
+  "ej": "peso_muerto",
+  "reps": 2
+ },
+ "VID_20260223_180103": {
+  "ej": "sentadilla",
+  "reps": 1
+ },
+ "VID_20260223_180805": {
+  "ej": "sentadilla",
+  "reps": 1
+ },
+ "VID_20260226_175313": {
+  "ej": "peso_muerto",
+  "reps": 1,
+  "kg": 210.0
+ },
+ "VID_20260312_161317": {
+  "ej": "peso_muerto",
+  "reps": 1,
+  "kg": 200.0
+ },
+ "VID_20260323_172534": {
+  "ej": "sentadilla",
+  "reps": 1,
+  "kg": 190.0
+ },
+ "VID_20260528_164543": {
+  "ej": "peso_muerto",
+  "reps": 3,
+  "kg": 190.0
+ },
+ "VID_20260710_180939": {
+  "ej": "curl_mancuernas",
+  "reps": 8
+ },
+ "VID_20261009_113639": {
+  "ej": "remo_riel",
+  "reps": 8
+ }
+}
