@@ -8,6 +8,17 @@ versión publicada y qué quedó pendiente. Escribe en español sencillo.
 
 ## 2026-12-02
 
+### 18:30 · v2.77.1 — El conteo sigue el lado visible cuando se graba de lado
+- **Pidió:** Luis: la parte 2 (usar el lado que se ve también para contar).
+- **Hecho:** `ladoVisible()` en js/fisica.js: de lado se sigue el punto (y el ancla, salvo 'piso') del lado más visible
+  en vez del promedio de los dos. El banco no estaba en ningún lado (el zip se perdió): se recuperaron las 60 etiquetas
+  del artefacto «Banco de videos FuerzaPro» y se rehicieron las poses de los 60 videos del Drive («VIDEOS
+  ENTRENAMIENTO») con MediaPipe en Python; ahora el banco vive en `pruebas/banco/datos` (solo coordenadas).
+  Resultado: 27→28/59 exactas y 4→5/9 reportes de fallo (remo en riel), error total igual (110); empeoró curl con
+  mancuernas (12→15, ya estaba mal). Se probó también un promedio pesado por visibilidad: 32/68, peor. Revisión de otro
+  Claude sin problemas.
+- **Pendiente:** la flecha y la trayectoria del video siguen dibujándose con el promedio de los dos lados (solo visual).
+
 ### 15:45 · v2.77.0 — Esqueleto del video según la cámara y la parte del cuerpo
 - **Pidió:** Luis: dibujar solo el lado del cuerpo que da a la cámara cuando se graba de lado (completo en diagonal o de
   frente) y poder elegir qué parte del cuerpo se dibuja (p. ej. bíceps = tronco y brazos; prensa = cadera y piernas).
