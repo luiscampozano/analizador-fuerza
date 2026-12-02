@@ -189,6 +189,25 @@ export function interpolar(frames, fps, duracion) {
   }
   return full;
 }
+// v2.78.0 grabando de lado (hombros y caderas casi encimados frente al largo del tronco), el punto del lado de atrás está
+// tapado y la IA lo adivina: se sigue solo el lado que da a la cámara (el más visible en toda la serie). Misma regla que
+// el dibujo del video (render.js). Devuelve 0 (izquierdo), 1 (derecho) o null (diagonal o de frente: promedio de los dos).
+export function ladoVisible(full) {
+  if (globalThis.__sinlado) return null; // para medir antes/después con el banco
+  const r = []; let vi = 0, vd = 0;
+  for (const f of full) {
+    if (!f || !f[11] || !f[24]) continue;
+    const d = (a, b) => Math.hypot(f[a][0] - f[b][0], f[a][1] - f[b][1]);
+    const t = Math.hypot((f[11][0] + f[12][0] - f[23][0] - f[24][0]) / 2, (f[11][1] + f[12][1] - f[23][1] - f[24][1]) / 2);
+    if (t > 1) r.push((d(11, 12) + d(23, 24)) / 2 / t);
+    for (const k of [11, 13, 15, 23, 25, 27]) vi += f[k][2] || 0;
+    for (const k of [12, 14, 16, 24, 26, 28]) vd += f[k][2] || 0;
+  }
+  if (r.length < 5) return null;
+  r.sort((a, b) => a - b);
+  return r[Math.floor(r.length / 2)] < 0.3 ? (vi >= vd ? 0 : 1) : null;
+}
+const delLado = (par, lado) => (lado == null || !par || par[0] === par[1] ? par : [par[lado], par[lado]]);
 function medio(full, par) {
   return full.map((f) => [(f[par[0]][0] + f[par[1]][0]) / 2, (f[par[0]][1] + f[par[1]][1]) / 2]);
 }
@@ -390,8 +409,9 @@ export function analizar(full, fps, ej, cfg) {
   const n = full.length;
   const mPx = cfg.mPx || escala(full, fps, cfg.altura);
 
-  const punto = medio(full, MP[ej.punto]);
-  const anclaPar = ANCLAS[ej.ancla];
+  const lv = ladoVisible(full);
+  const punto = medio(full, delLado(MP[ej.punto], lv));
+  const anclaPar = ej.ancla === 'piso' ? ANCLAS.piso : delLado(ANCLAS[ej.ancla], lv); // el piso necesita los dos tobillos
   // v2.28.0 'piso': el tobillo mas bajo (el pie apoyado en el suelo). En búlgara y zancadas un pie sube al banco o da un
   // paso al cambiar de pierna; con el promedio de los dos tobillos eso parecia una rep
   // v2.30.0: el piso no se mueve durante la serie, pero la IA confunde a ratos los tobillos (la mancuerna tapa el pie) y
