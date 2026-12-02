@@ -7,6 +7,25 @@ const C = { bg: '#101218', rosa: '#ec48c8', verde: '#5adc78', blanco: '#f0f0f0',
 const LINEAS = [[11, 13], [13, 15], [12, 14], [14, 16], [11, 12], [11, 23], [12, 24], [23, 24],
   [23, 25], [25, 27], [24, 26], [26, 28]];
 const ART = [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
+// v2.77.0 esqueleto según la vista de la cámara y la parte del cuerpo elegida (solo dibujo: no cambia ninguna medida)
+const ZONAS = { superior: [11, 12, 13, 14, 15, 16, 23, 24], inferior: [23, 24, 25, 26, 27, 28] };
+const IZQ = [11, 13, 15, 23, 25, 27], DER = [12, 14, 16, 24, 26, 28];
+// De lado los hombros y las caderas se ven casi encimados (separación pequeña frente al largo del tronco); de frente,
+// de espalda o en diagonal se ven separados. La cámara del gym está fija: se decide una vez para todo el video.
+export function vistaCamara(full) {
+  const r = [], vi = [], vd = [];
+  for (const f of full) {
+    if (!f || !f[11] || !f[24]) continue;
+    const d = (a, b) => Math.hypot(f[a][0] - f[b][0], f[a][1] - f[b][1]);
+    const tronco = Math.hypot((f[11][0] + f[12][0] - f[23][0] - f[24][0]) / 2, (f[11][1] + f[12][1] - f[23][1] - f[24][1]) / 2);
+    if (tronco > 1) r.push((d(11, 12) + d(23, 24)) / 2 / tronco);
+    vi.push(IZQ.reduce((s, k) => s + (f[k][2] || 0), 0)); vd.push(DER.reduce((s, k) => s + (f[k][2] || 0), 0));
+  }
+  if (r.length < 5) return { vista: 'frente', cerca: null };
+  r.sort((a, b) => a - b);
+  const med = r[Math.floor(r.length / 2)], suma = (a) => a.reduce((s, x) => s + x, 0);
+  return { vista: med < 0.3 ? 'lado' : med < 0.62 ? 'diagonal' : 'frente', cerca: suma(vi) >= suma(vd) ? 'izq' : 'der', razon: med };
+}
 const FUENTE = 'system-ui, -apple-system, Roboto, "Segoe UI", sans-serif';
 // logo para la marca en el panel de telemetria (se carga una vez; si aun no esta listo se dibuja solo el texto)
 const LOGO = typeof Image !== 'undefined' ? new Image() : null;
@@ -58,6 +77,14 @@ export function prepararDibujo(fuente, full, res, opciones) {
   const { fps, v, potencia, reps, valido, dirs } = res;
   const fuerza = LBK === 1 ? res.fuerza : res.fuerza.map((x) => x * LBK), estatico = res.estatico * LBK;
   const n = full.length, W = fuente.videoWidth, H = fuente.videoHeight;
+  // v2.77.0 qué puntos se dibujan: la zona elegida y, grabando de lado, solo el lado que da a la cámara
+  let visibles = null;
+  if (opciones.esqueleto) {
+    const vc = vistaCamara(full), zona = ZONAS[opciones.esqueleto.zona] || ART;
+    const lado = vc.vista === 'lado' ? (vc.cerca === 'izq' ? IZQ : DER) : ART;
+    visibles = new Set(zona.filter((k) => lado.includes(k)));
+  }
+  const LIN = visibles ? LINEAS.filter(([a, b]) => visibles.has(a) && visibles.has(b)) : LINEAS, ARTS = visibles ? ART.filter((k) => visibles.has(k)) : ART;
   const esc = OW / W, Hs = H * esc;
   const cy = suavizar(full.map((f) => {
     const ys = [11, 12, 23, 24, 15, 16].map((k) => f[k][1]).filter(Number.isFinite);
@@ -90,11 +117,11 @@ export function prepararDibujo(fuente, full, res, opciones) {
     const fuera = opciones.tramo && (t < opciones.tramo[0] || t > opciones.tramo[1]);
     const P = (k) => [full[i][k][0] * esc, full[i][k][1] * esc - s0 + yOff, fuera ? 0 : full[i][k][2]];
     ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = C.rosa;
-    for (const [a, b] of LINEAS) {
+    for (const [a, b] of LIN) {
       const pa = P(a), pb = P(b);
       if (pa[2] > 0.3 && pb[2] > 0.3) { ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke(); }
     }
-    for (const k of ART) {
+    for (const k of ARTS) {
       const p = P(k); if (!(p[2] > 0.3)) continue;
       ctx.beginPath(); ctx.arc(p[0], p[1], 9, 0, 7); ctx.fillStyle = C.verde; ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = '#141414'; ctx.stroke(); ctx.lineWidth = 6; ctx.strokeStyle = C.rosa;

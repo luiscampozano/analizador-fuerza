@@ -53,7 +53,7 @@ import * as vista3d from './vista3d.js';
 import * as consentia from './consentia.js';
 import * as salud from './salud.js';
 
-const VERSION = '2.76.1';
+const VERSION = '2.77.0';
 // v2.48.1 app de iPhone: que se sienta como app y no como página web (sin zoom al tocar campos, sin rebote ni arrastre)
 if (/FuerzaProiOS/.test(navigator.userAgent || '')) {
   const vp = document.querySelector('meta[name="viewport"]');
@@ -219,12 +219,26 @@ function pintarLista() {
 function subirBuscador() {
   setTimeout(() => { const b = $('buscar-ej'); if (b && b.offsetParent) b.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 350); // espera al teclado
 }
+// v2.77.0 parte del cuerpo que se dibuja en el video, recordada por ejercicio (af_esqueleto = { id: 'superior'|'inferior' })
+function zonaEsqueleto(e) { try { return (JSON.parse(leer('af_esqueleto') || '{}') || {})[e.id] || 'todo'; } catch (er) { return 'todo'; } }
+function pintarEsqueleto() {
+  const g = $('g-esqueleto'); if (!g) return;
+  g.style.display = ej.cardio ? 'none' : '';
+  const z = zonaEsqueleto(ej);
+  g.querySelectorAll('[data-z]').forEach((b) => b.classList.toggle('active', b.dataset.z === z));
+}
+$('in-esqueleto').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-z]'); if (!b) return;
+  let m = {}; try { m = JSON.parse(leer('af_esqueleto') || '{}') || {}; } catch (er) { m = {}; }
+  if (b.dataset.z === 'todo') delete m[ej.id]; else m[ej.id] = b.dataset.z;
+  guardar('af_esqueleto', JSON.stringify(m)); pintarEsqueleto();
+});
 function elegir(e) {
   ej = e; guardar('af_ej', e.id);
   $('selector-ej').style.display = 'none';
   // v2.35.3: si algo falla al dibujar la ficha, los campos del formulario igual se ajustan al ejercicio nuevo
   try { pintarElegido(); } catch (e) { console.error(e); }
-  pintarLista(); ajustarCampos(); actualizarMarca();
+  pintarLista(); ajustarCampos(); actualizarMarca(); pintarEsqueleto();
 }
 // ---- crear ejercicio propio
 $('p-musculo').innerHTML = GRUPOS_MUSCULO.map((g) => `<option>${g}</option>`).join('');
@@ -733,7 +747,7 @@ async function crearVideoSerie(video, archivoV, e, d, calc, { repsTotal = null, 
   const leyendaVel = e.sentido === 'abajo' ? 'Velocidad de la carga (m/s)  ↑ subida  ↓ bajada' : 'Velocidad (m/s)  ↑ fase concéntrica  ↓ excéntrica';
   // v2.40.1 la linea amarilla del recorrido es opcional (apagada por defecto); el informe y el PDF la siguen midiendo
   const tramo = d.ini || d.fin ? [Math.max(0, (d.ini || 0) - 3), d.fin ? d.fin + 3 : Infinity] : null; // el mismo tramo que miró la IA
-  const dibujar = prepararDibujo(video, full, res, { puntoIdx: MP[e.punto], angulo: ang, titulo, leyendaVel, trayectoria: $('in-estela').checked ? tray : null, alertas: tec.porRep, repsTotal, tramo, unidad: UA() });
+  const dibujar = prepararDibujo(video, full, res, { puntoIdx: MP[e.punto], angulo: ang, titulo, leyendaVel, trayectoria: $('in-estela').checked ? tray : null, alertas: tec.porRep, repsTotal, tramo, unidad: UA(), esqueleto: { zona: zonaEsqueleto(e) } });
   return generarVideo(video, archivoV, dibujar, { cancelado: () => cancelar, alAvanzar });
 }
 // Videos originales analizados en esta sesion (para rehacer el video al corregir el conteo sin pedirlo de nuevo)
@@ -1556,7 +1570,7 @@ function analizarDesdeEntreno({ ej: id, kg, serie, nombre }) {
   $('buscar-ej').onfocus = () => { document.body.classList.add('buscando'); subirBuscador(); };
   $('buscar-ej').onblur = () => document.body.classList.remove('buscando');
   try { pintarElegido(); } catch (e) { console.error(e); }
-  pintarLista(); ajustarCampos();
+  pintarLista(); ajustarCampos(); pintarEsqueleto();
   $('version').textContent = `Versión ${VERSION}`;
   nutricion.iniciar();
   vista3d.iniciar();

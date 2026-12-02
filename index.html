@@ -223,6 +223,15 @@
               <label for="in-fin">Termina en</label>
               <div class="input-unit"><input type="number" id="in-fin" inputmode="decimal" step="0.1" placeholder="final"><span>s</span></div>
             </div>
+            <div class="form-group" style="grid-column:span 2" id="g-esqueleto">
+              <label>Esqueleto en el video</label>
+              <div id="in-esqueleto" style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="chip active" data-z="todo">Cuerpo entero</button>
+                <button type="button" class="chip" data-z="superior">Tronco y brazos</button>
+                <button type="button" class="chip" data-z="inferior">Cadera y piernas</button>
+              </div>
+              <p class="hint" style="margin-top:6px">Se recuerda para cada ejercicio. Si grabas de lado, solo se dibuja el lado que da a la cámara.</p>
+            </div>
             <div class="form-group" style="grid-column:span 2">
               <label><input type="checkbox" id="in-video" checked style="width:auto;margin-right:6px"> Generar video con telemetría</label>
               <label style="margin-top:6px"><input type="checkbox" id="in-estela" style="width:auto;margin-right:6px"> Dibujar el recorrido de la carga (línea amarilla)</label>

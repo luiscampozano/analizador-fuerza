@@ -6,6 +6,18 @@ versión publicada y qué quedó pendiente. Escribe en español sencillo.
 
 ---
 
+## 2026-12-02
+
+### 15:45 · v2.77.0 — Esqueleto del video según la cámara y la parte del cuerpo
+- **Pidió:** Luis: dibujar solo el lado del cuerpo que da a la cámara cuando se graba de lado (completo en diagonal o de
+  frente) y poder elegir qué parte del cuerpo se dibuja (p. ej. bíceps = tronco y brazos; prensa = cadera y piernas).
+- **Hecho:** render.js detecta la vista una vez por video (separación de hombros y caderas frente al largo del tronco:
+  < 0,3 = de lado; probado con 9 series reales: búlgara, remo en riel, sumo y sentadilla salen «de lado»; hack, dominadas,
+  banca y remo en T «diagonal») y elige el lado más visible. Opción «Esqueleto en el video» en Ajustes avanzados,
+  recordada por ejercicio. Solo cambia el dibujo. Luis aprobó el boceto (celular, computadora y antes/después).
+- **Pendiente:** parte 2 — usar el lado visible también para contar (js/fisica.js usa el promedio de los dos lados);
+  medir antes/después con el banco de pruebas antes de publicar.
+
 ## 2026-11-27
 
 ### 13:05 · (sin cambio de versión) — iPhone 1.2 enviada a revisión de Apple
