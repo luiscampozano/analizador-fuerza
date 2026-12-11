@@ -54,3 +54,7 @@ CREATE TABLE IF NOT EXISTS visitas (dia TEXT NOT NULL, anon TEXT NOT NULL, plata
 CREATE TABLE IF NOT EXISTS apple_tokens (usuario TEXT PRIMARY KEY, refresh TEXT NOT NULL, actualizado INTEGER NOT NULL);
 -- v2.65.0: desde dónde usa la app cada cuenta (play = app Android, ios = app iPhone, web), según su último uso; solo el tipo, no el modelo.
 CREATE TABLE IF NOT EXISTS plataformas (usuario TEXT PRIMARY KEY, plataforma TEXT NOT NULL, actualizado INTEGER NOT NULL);
+-- v2.78.0: para mejorar la IA de comida. Lo que propuso la IA (nombres y gramos), lo que la persona guardó al final y sus
+-- correcciones escritas; nunca la foto. Se borra con la cuenta.
+CREATE TABLE IF NOT EXISTS aprendizaje_comida (id INTEGER PRIMARY KEY AUTOINCREMENT, usuario TEXT NOT NULL, creado INTEGER NOT NULL, origen TEXT NOT NULL, ia TEXT NOT NULL, final TEXT NOT NULL, correcciones TEXT);
+CREATE INDEX IF NOT EXISTS aprendizaje_comida_usuario ON aprendizaje_comida(usuario, creado);

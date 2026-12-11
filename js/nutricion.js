@@ -286,6 +286,7 @@ async function fotoPlato(archivo) {
   catch (e) { const m = e.message || String(e); if (esLimite(m)) $('nu-off').innerHTML = `<p class="hint">${esc(m)}</p>`; else reintentoIA($('nu-off'), m, true, () => fotoPlato(archivo), otraFoto); return; }
   $('nu-off').innerHTML = '';
   if (!r.alimentos.length) { reintentoIA($('nu-off'), `${r.nota || 'No reconocí alimentos en la foto.'} Prueba con otra foto, desde arriba y con buena luz.`, r.cobrado === false, () => fotoPlato(archivo), otraFoto); return; }
+  r._ap = { origen: 'foto', ia: r.alimentos.filter((a) => a.gramos > 0).map((a) => ({ nombre: a.nombre, gramos: a.gramos })), corr: [] }; // v2.78.0 aprender de las correcciones
   listaIA(r, '📸 Tu plato', `Te quedan ${r.quedan} fotos hoy.`, null, null, 'data:image/jpeg;base64,' + img, { gratis: !!r.vale, vale: r.vale });
 }
 
@@ -306,6 +307,7 @@ function comidaEscrita(previo = '') {
     try { r = await nube.api('POST', '/api/ia/texto', { texto: t }); }
     catch (e) { $('nu-texto-ok').disabled = false; $('nu-texto-ok').textContent = esLimite(e.message) ? 'Calcular' : '🔄 Intentar de nuevo'; $('nu-texto-txt').textContent = (e.message || String(e)) + (esLimite(e.message) ? '' : ' No se descontó tu crédito.'); return; }
     if (!r.alimentos.length) { $('nu-texto-ok').disabled = false; $('nu-texto-txt').textContent = (r.nota || 'No entendí qué comiste.') + ' Prueba escribiéndolo de otra forma.' + (r.cobrado === false ? ' ✅ No se descontó tu crédito.' : ''); return; }
+    r._ap = { origen: 'texto', ia: r.alimentos.filter((a) => a.gramos > 0).map((a) => ({ nombre: a.nombre, gramos: a.gramos })), corr: [t] };
     listaIA(r, '✍️ Lo que comiste', `Te quedan ${r.quedan} consultas escritas hoy.`, () => comidaEscrita(t), null, null, { gratis: !!r.vale, vale: r.vale });
   };
 }
@@ -337,7 +339,7 @@ function listaIA(r, titulo, pie, volver = null, intro = null, foto = null, corr 
     try { r2 = await nube.api('POST', '/api/ia/corregir', { alimentos: items.filter((a) => a.usar && a.gramos > 0).map((a) => ({ ...a, kcal: a.base.kcal * a.gramos / 100, p: a.base.p * a.gramos / 100, c: a.base.c * a.gramos / 100, g: a.base.g * a.gramos / 100 })), correccion: t, vale: corr.gratis ? corr.vale : null }); }
     catch (e) { b.disabled = false; $('nu-corr-msg').textContent = (e.message || String(e)) + (esLimite(e.message) ? '' : ' No se descontó tu crédito.'); return; }
     if (!r2.alimentos.length) { b.disabled = false; $('nu-corr-msg').textContent = 'No entendí la corrección. Escríbela de otra forma. ✅ No se descontó tu crédito.'; return; }
-    listaIA({ ...r2, nota: '' }, titulo, r2.gratis ? 'Corrección gratis.' : r2.quedan != null ? `Te quedan ${r2.quedan} correcciones o créditos.` : '', volver, null, foto, { gratis: false, vale: null });
+    listaIA({ ...r2, nota: '', _ap: r._ap ? { ...r._ap, corr: [...r._ap.corr, t] } : null }, titulo, r2.gratis ? 'Corrección gratis.' : r2.quedan != null ? `Te quedan ${r2.quedan} correcciones o créditos.` : '', volver, null, foto, { gratis: false, vale: null });
   };
   const total = () => {
     let t = { kcal: 0, p: 0, c: 0, g: 0 }, n = 0;
@@ -355,6 +357,11 @@ function listaIA(r, titulo, pie, volver = null, intro = null, foto = null, corr 
   macros3d.montar($('nu-3d-caja'), items, foto); // v2.54.0 vista 3D de los macros (lee los gramos que se van ajustando)
   $('nu-volver').onclick = volver || (() => { $('nu-paso-buscar').style.display = ''; $('nu-paso-cant').style.display = 'none'; });
   $('nu-ok').onclick = async () => {
+    if (r._ap) { // v2.78.0 si la persona cambió algo (gramos, alimentos o corrección), se guarda para mejorar la IA (sin la foto)
+      const fin = items.filter((a) => a.usar && a.gramos > 0).map((a) => ({ nombre: a.nombre, gramos: Math.round(a.gramos) }));
+      const igual = r._ap.corr.length <= (r._ap.origen === 'texto' ? 1 : 0) && fin.length === r._ap.ia.length && fin.every((a, i) => a.nombre === r._ap.ia[i].nombre && Math.abs(a.gramos - r._ap.ia[i].gramos) < 1);
+      if (!igual && nube.conectado()) nube.api('POST', '/api/ia/aprender', { origen: r._ap.origen, ia: r._ap.ia, final: fin, correcciones: r._ap.corr }).catch(() => {});
+    }
     let k = 0;
     for (const a of items) {
       if (!a.usar || !(a.gramos > 0)) continue;

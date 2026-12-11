@@ -72,6 +72,7 @@ async function api(req, env, url) {
   if (ruta === '/api/ia/texto' && m === 'POST') return comidaTexto(req, env, u);
   if (ruta === '/api/yo/plataforma' && m === 'POST') return guardarPlataforma(req, env, u); // v2.65.0
   if (ruta === '/api/ia/corregir' && m === 'POST') return corregirIA(req, env, u); // v2.64.0
+  if (ruta === '/api/ia/aprender' && m === 'POST') return aprenderComida(req, env, u); // v2.78.0
   if (ruta === '/api/ia/etiqueta' && m === 'POST') return etiquetaIA(req, env, u);
   if (ruta === '/api/ia/entrenador' && m === 'POST') return entrenadorIA(req, env, u);
   if (ruta === '/api/ia/serie' && m === 'POST') return explicarSerie(req, env, u);
@@ -432,6 +433,7 @@ async function borrarCuenta(env, u) {
     env.DB.prepare('DELETE FROM fallos WHERE usuario = ?1').bind(u.id),
     env.DB.prepare('DELETE FROM uso_ia WHERE usuario = ?1').bind(u.id),
     ...(await tablaExiste(env, 'plataformas') ? [env.DB.prepare('DELETE FROM plataformas WHERE usuario = ?1').bind(u.id)] : []), // v2.65.0
+    ...(await tablaExiste(env, 'aprendizaje_comida') ? [env.DB.prepare('DELETE FROM aprendizaje_comida WHERE usuario = ?1').bind(u.id)] : []), // v2.78.0
     ...(await tablasPlan(env) ? [env.DB.prepare('DELETE FROM uso_plan WHERE usuario = ?1').bind(u.id), env.DB.prepare('DELETE FROM planes WHERE usuario = ?1').bind(u.id)] : []),
     ...(await tablaCompras(env) ? [env.DB.prepare('DELETE FROM compras WHERE usuario = ?1').bind(u.id)] : []), // la suscripcion de Play o Apple queda libre para otra cuenta
     ...(await tablaOpiniones(env) ? [env.DB.prepare('DELETE FROM opiniones WHERE usuario = ?1').bind(u.id)] : []),
@@ -1519,9 +1521,44 @@ const FORMATO_ALIMENTOS = `Responde SOLO con JSON valido, sin texto antes ni des
 {"alimentos":[{"nombre":"arroz blanco cocido","gramos":150,"kcal":195,"p":4,"c":42,"g":0.4,"confianza":"alta"}],"nota":"una frase corta"}
 kcal, p (proteina), c (carbohidratos) y g (grasa) son PARA ESOS GRAMOS, con valores de tablas de composicion de alimentos. Nombres en espanol y cortos; separa los alimentos (no "plato completo"); confianza = alta, media o baja segun lo seguro que estes de la porcion.`;
 
+// v2.78.0 guía de platos ecuatorianos para la IA de comida (foto y texto): cómo se ven y sus componentes con la
+// porción típica de un adulto. No hay un banco público de fotos de comida ecuatoriana para entrenar un modelo, así que se le
+// da esta guía; los macros los calcula la IA con tablas de composición (Ecuador: USFQ 2021 y Cuenca 2018; si no, INCAP/USDA).
+// Se amplía con las correcciones de los usuarios (tabla aprendizaje_comida, v2.78.0).
+const PLATOS_EC = `GUIA DE PLATOS ECUATORIANOS (nombre: como se ve -> componentes con gramos de una porcion tipica de adulto):
+- Encebollado: sopa clara amarillenta con trozos de pescado blanco-rosado, yuca, cebolla morada curtida encima, a veces chifles o canguil -> caldo 250 ml, albacora 100 g, yuca 120 g, cebolla curtida 30 g (+ chifles 30 g, canguil 15 g si se ven)
+- Ceviche de camaron/pescado/concha: caldo rojo-naranja frio con cebolla morada y tomate -> camaron 120 g (o pescado 120 g, conchas 80 g), jugo/salsa 150 ml, cebolla y tomate 60 g; acompanado de chifles 30 g, canguil 15 g o patacones
+- Bolon de verde: bola dorada de platano verde majado (con queso o chicharron) -> bolon 200 g (verde 160 g + queso 30 g o chicharron 30 g + manteca 10 g)
+- Tigrillo: verde majado revuelto con huevo y queso, amarillo con trozos -> verde 180 g, huevo 50 g, queso 30 g, aceite/mantequilla 10 g
+- Seco de pollo / de chivo / de carne: presa en salsa espesa marron-rojiza -> carne 150 g, salsa 80 g, arroz 180 g, maduro frito 80 g, aguacate 40 g
+- Arroz con menestra y carne asada (o pollo/chuleta): arroz blanco, menestra de lenteja o frejol (marron, espesa), carne -> arroz 200 g, menestra 150 g, carne asada 120 g, patacones 80 g o maduro 80 g, ensalada 40 g
+- Guatita: guiso amarillo cremoso de mondongo y papa con mani -> guatita 300 g (mondongo 120 g, papa 120 g, salsa de mani 60 g), arroz 150 g, aguacate 40 g
+- Churrasco: carne con huevo frito, papas fritas, arroz, aguacate -> carne 150 g, huevo 50 g, papas fritas 120 g, arroz 150 g, aguacate 40 g
+- Hornado: cerdo horneado dorado con piel, mote, llapingacho -> cerdo 150 g, mote 120 g, llapingachos 2 (180 g), curtido 40 g, agrio 30 ml
+- Fritada: trozos de cerdo frito dorados con mote, maduro, tostado -> cerdo 150 g, mote 120 g, maduro 80 g, tostado 30 g, curtido 40 g
+- Llapingachos: tortillas doradas de papa con queso, con huevo frito, chorizo, salsa de mani -> llapingachos 2 (180 g), huevo 50 g, chorizo 60 g, salsa de mani 40 g, aguacate 40 g
+- Caldo de bola: sopa con bola grande de verde rellena, choclo, yuca -> caldo 300 ml, bola de verde 200 g (con carne), choclo 80 g, yuca 80 g
+- Locro de papa: sopa espesa amarilla con queso y aguacate -> locro 350 ml (papa 200 g, leche 80 ml, queso 30 g), aguacate 40 g
+- Fanesca (Semana Santa): sopa espesa verde-amarilla con granos, bacalao, huevo duro, mini empanadas -> fanesca 400 ml, bacalao 40 g, huevo 25 g, empanaditas 40 g
+- Caldo de gallina / de pata / yaguarlocro / sancocho: sopa con presa o menudencia, papa, yuca o verde -> caldo 350 ml, carne/menudencia 100 g, papa o yuca 120 g
+- Sango / viche / encocado: guiso espeso con verde, mani o coco y mariscos o pescado -> guiso 300 g (mariscos/pescado 120 g, verde 100 g, mani o coco 40 g), arroz 150 g
+- Corviche: empanada alargada frita de verde relleno de pescado y mani -> 1 corviche 180 g
+- Empanada de viento: empanada grande frita inflada con azucar encima -> 1 empanada 90 g; de verde: 1 empanada 110 g
+- Humita: masa de choclo en hoja de choclo; quimbolito: en hoja de achira, dulce -> humita 120 g, quimbolito 90 g
+- Patacones: rodajas aplastadas fritas de verde -> 4 patacones 100 g; maduro frito: 1/2 maduro 100 g; maduro con queso: maduro 150 g + queso 30 g
+- Chifles: laminas delgadas fritas de verde -> 30 g por funda pequena
+- Mote pillo / mote: granos grandes de maiz blanco (pillo: con huevo y cebolla) -> 150 g (+ huevo 50 g)
+- Cuy asado: cuy entero dorado con papas -> cuy 250 g, papas 150 g, salsa de mani 40 g
+- Pescado frito / apanado: con arroz, patacones, ensalada -> pescado 180 g, arroz 180 g, patacones 100 g, ensalada 50 g
+- Arroz con pollo / chaulafan: arroz frito o amarillo con pollo, verduras (chaulafan con salsa china) -> 350 g de arroz mezclado
+- Seco de pollo y menestra se sirven en plato grande (~25-28 cm); un plato tipico de almuerzo ecuatoriano suele tener 700-900 kcal.
+- Bebidas: colada morada 250 ml, jugo natural con azucar 300 ml, cafe con leche 200 ml; pan de yuca 1 = 40 g; tostado 30 g.
+Si reconoces un plato de esta guia, usa sus componentes y porciones como base y ajustalas a lo que se ve (en una foto) o a lo que dice la persona (en texto). Incluye los acompanantes solo si se ven en la foto o la persona los menciona; no agregues los que no. Nombra cada alimento con un nombre simple en espanol (ej. "jugo de ceviche", no "jugo/salsa"). Si el plato no es ecuatoriano, no lo fuerces a uno de esta guia: usa tu conocimiento.`;
+
 // ---------- foto del plato
 const PROMPT_PLATO = `Eres nutricionista. Mira la foto de una comida (puede ser comida ecuatoriana o latinoamericana) e identifica cada alimento visible.
 Para cada uno estima los gramos que hay en el plato (usa referencias: tamano del plato ~25 cm, cubiertos, manos). Incluye salsas o aceite visibles.
+${PLATOS_EC}
 ${FORMATO_ALIMENTOS}
 Ademas, en cada alimento agrega "x" y "y": la posicion del centro de ese alimento en la foto, en porcentaje de 0 a 100 desde la esquina superior izquierda (ej. "x":30,"y":55).
 Si la foto no es comida, devuelve {"alimentos":[],"nota":"No parece comida."}.`;
@@ -1570,6 +1607,7 @@ async function fotoMaquina(req, env, u) {
 // ---------- comida escrita ("arroz con menestra y carne asada")
 const PROMPT_TEXTO = `Eres nutricionista. La persona describe lo que comio (en Ecuador o Latinoamerica, en lenguaje coloquial). Conviertelo en alimentos con gramos.
 Si dice cantidades ("2 huevos", "una taza", "medio plato"), usalas; si no, usa porciones tipicas de un adulto. Platos tipicos (encebollado, seco de pollo, bolon, tigrillo, guatita, etc.) separalos en sus componentes principales.
+${PLATOS_EC}
 ${FORMATO_ALIMENTOS}
 Si el texto no describe comida, devuelve {"alimentos":[],"nota":"No entendi que comiste."}.`;
 async function comidaTexto(req, env, u) {
@@ -1586,6 +1624,22 @@ async function comidaTexto(req, env, u) {
 const PROMPT_CORREGIR = `Eres nutricionista. Te doy en JSON la lista de alimentos que estimaste antes y la correccion que escribe la persona.
 Aplica la correccion (cantidades, alimentos que sobran o faltan, forma de preparacion) y devuelve la lista completa corregida; lo que no menciona, dejalo igual.
 ${FORMATO_ALIMENTOS}`;
+// ---------- v2.78.0 aprender de las correcciones: lo que propuso la IA y lo que la persona guardó al final (nombres y gramos,
+// sin la foto) y las correcciones escritas. Se revisa cada cierto tiempo para ampliar PLATOS_EC con los platos que más fallan.
+const listaAprender = (l) => (Array.isArray(l) ? l : []).slice(0, 12).map((a) => ({ nombre: texto_(a && a.nombre, 50), gramos: numIA(a && a.gramos, 3000) })).filter((a) => a.nombre);
+async function aprenderComida(req, env, u) {
+  const b = await leerJSON(req);
+  const origen = b.origen === 'texto' ? 'texto' : 'foto', ia = listaAprender(b.ia), fin = listaAprender(b.final);
+  const corr = (Array.isArray(b.correcciones) ? b.correcciones : []).slice(0, 5).map((t) => texto_(t, 300)).filter(Boolean);
+  if (!ia.length) throw fallo('Nada que guardar.');
+  if (!(await tablaExiste(env, 'aprendizaje_comida'))) return json({ ok: false });
+  const hoy = Date.now() - 864e5;
+  const n = await env.DB.prepare('SELECT count(*) AS n FROM aprendizaje_comida WHERE usuario = ?1 AND creado > ?2').bind(u.id, hoy).first();
+  if (n && n.n >= 40) return json({ ok: false }); // tope diario por persona
+  await env.DB.prepare('INSERT INTO aprendizaje_comida (usuario, creado, origen, ia, final, correcciones) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
+    .bind(u.id, Date.now(), origen, JSON.stringify(ia), JSON.stringify(fin), JSON.stringify(corr)).run();
+  return json({ ok: true });
+}
 async function corregirIA(req, env, u) {
   const b = await leerJSON(req);
   const corr = texto_(b.correccion, 300), previo = alimentosIA(b.alimentos);

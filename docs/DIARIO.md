@@ -6,6 +6,20 @@ versión publicada y qué quedó pendiente. Escribe en español sencillo.
 
 ---
 
+## 2026-12-11
+
+### 18:10 · v2.78.0 — La IA de comida conoce los platos ecuatorianos y aprende de las correcciones
+- **Pidió:** Luis: que la foto de comida reconozca todo tipo de platos, sobre todo los típicos ecuatorianos («Dale 1 y 2»).
+- **Hecho:** (1) guía `PLATOS_EC` en _worker.js (unos 30 platos y acompañantes: cómo se ven + componentes con gramos de
+  una porción típica; los macros los calcula la IA por componente), añadida a la instrucción de foto y de texto. No hay
+  banco público de fotos de comida ecuatoriana (solo recetas en texto), por eso guía y no entrenamiento. Probada con
+  Haiku: 4 fotos (Food-101: ceviches, arroz frito, bistec) y 4 frases; se corrigió que agregaba acompañantes no
+  mencionados (guatita con arroz). (2) tabla D1 `aprendizaje_comida` (creada en producción) + `POST /api/ia/aprender`:
+  si la persona cambia lo que propuso la IA, se guarda lo propuesto y lo guardado al final (nombres y gramos, sin foto) y
+  sus correcciones escritas; tope 40/día; se borra con la cuenta. Privacidad es/en actualizada. Prueba
+  `pruebas/servidor/aprender_test.mjs`. Luis pidió publicar sin esperar sus fotos.
+- **Pendiente:** probar con fotos reales de Luis; revisar cada cierto tiempo `aprendizaje_comida` y ampliar la guía.
+
 ## 2026-12-02
 
 ### 18:30 · v2.77.1 — El conteo sigue el lado visible cuando se graba de lado

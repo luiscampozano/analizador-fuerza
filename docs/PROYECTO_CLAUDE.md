@@ -1,7 +1,7 @@
 # FuerzaPro — Documento maestro para el Proyecto de Claude
 
 **Autor del proyecto:** Ing. Luis Campozano, MBA
-**Actualizado:** 2 de diciembre de 2026 · **Versión en producción:** v2.77.1
+**Actualizado:** 11 de diciembre de 2026 · **Versión en producción:** v2.78.0
 **App:** https://fuerzapro.pages.dev · **Repositorio:** https://github.com/luiscampozano/analizador-fuerza
 
 Este documento tiene cuatro partes:
@@ -361,6 +361,7 @@ bloqueos, reportes, fallos.
 | v2.76.1 | La barra del entrenamiento activo (#en-barra) se arrastra arriba/abajo para no tapar botones (pointer capture; posición en af_barra_y); tocarla sigue volviendo a Entrenar. |
 | v2.77.0 | Esqueleto del video según la vista: `vistaCamara()` en render.js (separación hombros/caderas ÷ largo del tronco; < 0,3 = de lado → solo el lado más visible; diagonal/frente → los dos). Opción «Esqueleto en el video» (Cuerpo entero / Tronco y brazos / Cadera y piernas) en Ajustes avanzados, recordada por ejercicio (af_esqueleto). Solo dibujo: no cambia medidas. Cardio y deportes sin cambios. |
 | v2.77.1 | Conteo: grabando de lado, `analizar()` sigue el punto del lado más visible (`ladoVisible` en fisica.js, misma regla que el dibujo; ancla 'piso' sigue con los dos tobillos). Banco rehecho y guardado en `pruebas/banco/datos` (60 videos + 9 reportes): 27→28/59 y 4→5/9, error total igual. |
+| v2.78.0 | IA de comida: guía `PLATOS_EC` de platos ecuatorianos (foto y texto) y aprendizaje de correcciones: tabla D1 `aprendizaje_comida` + `POST /api/ia/aprender` (sin foto; se borra con la cuenta; tope 40/día). Privacidad es/en. |
 | v2.60.0 | Créditos IA por mes 10/90/300/900 y tope global 1.000/día. Avisos una sola vez: 🎁 regalo de plan (con sus días) y ⭐ llegada de los planes (solo a Gratis). En la web, enlaces a App Store (id6832380426) y «Google Play muy pronto». |
 | v2.59.0 | Precisión «Automática · recomendada» (nueva por defecto): empieza en Normal y, si el análisis va a tardar más de 70 s (límite también del botón manual), pasa sola a Rápida en ese video y avisa. Quien tenía «Normal» guardada pasa una vez a Automática (af_calidad_auto). |
 | v2.58.0 | Si el análisis va a tardar más de 40 s aparece «⚡ Seguir en modo Rápido» (reinicia con la IA liviana y la deja elegida). La imagen de 960 px se descartó (banco: 2/5 vs 3/5 reps, velocidades hasta ±16 %). |
