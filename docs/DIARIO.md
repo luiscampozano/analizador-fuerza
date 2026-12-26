@@ -6,6 +6,16 @@ versión publicada y qué quedó pendiente. Escribe en español sencillo.
 
 ---
 
+## 2026-12-26
+
+### 10:52 · (sin cambio de versión web) — Android 1.0.1 enviada a la prueba cerrada de Google Play
+- **Pidió:** Luis: subir la versión nueva de Android y que Claude lo hiciera desde su computadora.
+- **Hecho:** paquete nuevo con PWABuilder (`com.fuerzapro.app`, versión 1.0.1.0, código 2, Standalone, notificaciones y
+  Google Play Billing, llave propia de Luis; las contraseñas las puso él). Play Console aceptó el .aab. Prueba cerrada
+  Alpha, 100 %, notas en es-419. Enviada a revisión con el visto bueno de Luis (Google: normalmente hasta 7 días).
+- **Pendiente:** aprobación de Google; que los testers actualicen y usen la app desde Play antes de volver a solicitar
+  producción. La próxima versión debe llevar código 3.
+
 ## 2026-12-11
 
 ### 18:10 · v2.78.0 — La IA de comida conoce los platos ecuatorianos y aprende de las correcciones
