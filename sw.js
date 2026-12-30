@@ -1,5 +1,5 @@
 // Service worker: la app funciona sin internet despues de la primera visita.
-const VERSION = 'af-2.79.0';
+const VERSION = 'af-2.80.0';
 const EXTERNOS = ['cdn.jsdelivr.net', 'storage.googleapis.com'];
 const BASE = ['./', 'index.html', 'style.css', 'manifest.json', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/logo.png', 'iconos/favicon.png',
   'js/app.js', 'js/sencillo.js', 'js/tour.js', 'js/ejercicios.js', 'js/fisica.js', 'js/analisis.js', 'js/pose.js', 'js/render.js', 'js/historial.js', 'js/lector.js',
@@ -10,6 +10,7 @@ const BASE = ['./', 'index.html', 'style.css', 'manifest.json', 'iconos/icono-19
 // v2.79.0 los ejercicios en 3D (/3d/v1/...) van en una caché aparte que NO se borra al actualizar la app; tope de 60 MB:
 // si se pasa, se borran los más antiguos. Cada archivo se guarda solo cuando alguien lo abre.
 const CACHE_3D = 'af-3d-v1', TOPE_3D = 60e6;
+const CACHE_IMG = 'af-3d-img-v1'; // v2.80.0 imágenes de «Cómo se hace» y las listas (como mucho 11 MB en total)
 let cola3d = Promise.resolve();
 async function guardar3d(req, resp) {
   const datos = await resp.blob(), c = await caches.open(CACHE_3D);
@@ -29,7 +30,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(BASE)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION && k !== CACHE_3D).map((k) => caches.delete(k))))
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION && k !== CACHE_3D && k !== CACHE_IMG).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
@@ -37,6 +38,13 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   if (url.origin === location.origin && url.pathname.startsWith('/api/')) return; // la nube siempre por red, nunca del cache
   if (url.origin === location.origin && url.pathname.startsWith('/media/')) return; // videos: directo de la red (pide por partes)
+  if (url.origin === location.origin && url.pathname.includes('/3d/v1/img/')) { // v2.80.0 no cambian: primero lo guardado
+    e.respondWith(caches.open(CACHE_IMG).then((c) => c.match(e.request).then((r) => r || fetch(e.request).then((resp) => {
+      if (resp.status === 200 && /^image\//.test(resp.headers.get('content-type') || '')) { const copia = resp.clone(); e.waitUntil(c.put(e.request, copia).catch(() => {})); }
+      return resp;
+    }))));
+    return;
+  }
   if (url.origin === location.origin && (url.pathname.includes('/3d/v') || url.pathname.includes('/vendor/ejercicios3d/visor'))) { e.respondWith(pedir3d(e)); return; } // v2.79.0
   const externo = EXTERNOS.includes(url.hostname);
   if (url.origin !== location.origin && !externo) return;

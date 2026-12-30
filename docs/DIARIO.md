@@ -8,6 +8,15 @@ versión publicada y qué quedó pendiente. Escribe en español sencillo.
 
 ## 2026-12-29
 
+### 23:20 · v2.80.0 — Imágenes del 3D en «Cómo se hace» y en las listas
+- **Pidió:** Luis: que «Cómo se hace» (Analizar) use el 3D nuevo en lugar del muñeco; aprobó el boceto y también cambiar
+  los dibujitos de las listas («que el otro Claude lo revise y apruebe y se publica, que no se dañe nada»).
+- **Hecho:** 3 imágenes por ejercicio y cuerpo (inicio, final y miniatura; 5-25 KB) hechas con el mismo visor
+  (docs/3d/imagenes.mjs y comprimir.py), en la rama `datos-3d` (v1/img, 10,5 MB). El final es el cuadro más distinto del
+  inicio. Caché propia `af-3d-img-v1` en sw.js. Si una imagen no carga, sale el muñeco de siempre. Botón «Ver en
+  movimiento (3D)». Los 28 ejercicios sin 3D no cambian. Siguen a hombre/mujer.
+- **Pendiente:** ninguno.
+
 ### 22:00 · v2.79.0 — «Cómo se hace» en 3D real (172 ejercicios)
 - **Pidió:** Luis: usar la colección de ejercicios en 3D que encontró en X; probó la muestra de 5 en su celular y aprobó
   («Se ve súper bien, hay que implementarlo de una»).

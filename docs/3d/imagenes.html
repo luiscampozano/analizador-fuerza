@@ -1,0 +1,4 @@
+<style>html,body{margin:0;background:transparent}#c{display:block;width:440px;height:538px}</style><canvas id=c></canvas><script type=module>
+import {ExercisePlayer} from './visor3d.js'; const v=new ExercisePlayer(document.getElementById('c'),{data:'./data',accent:0xff6a2b}); window.v=v;
+window.cargar=async(id,s,o)=>{v.pause();await v.load(id,s,o);v.pause();const k=v.loaded.skin,G={good:1};k.pose(0,G);const a=Float32Array.from(k.points);let m=-1,b=0;for(let f=1;f<v.frames;f++){k.pose(f,G);let d=0;for(let i=0;i<a.length;i+=9)d+=Math.abs(k.points[i]-a[i])+Math.abs(k.points[i+1]-a[i+1])+Math.abs(k.points[i+2]-a[i+2]);if(d>m){m=d;b=f}}return b};
+window.ver=f=>{v.seek(f);return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}; window.listo=1</script>

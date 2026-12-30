@@ -10,7 +10,7 @@ import { POR_ID } from './ejercicios.js';
 import { PASOS } from './pasos.js'; // v2.72.0 3 pasos por ejercicio
 import { PASOS_EN } from './pasos_en.js';
 import { enIngles } from './idioma.js';
-import { montar as montar3d } from './ejercicios3d.js'; // v2.79.0 3D real
+import { montar as montar3d, tiene3d, tieneImagen, imagen, musculos3d } from './ejercicios3d.js'; // v2.79.0 3D real; v2.80.0 imágenes
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const COLP = '#FF6A2B', COLS = '#8B5CF6'; // principal (naranja) y secundario (morado), como el mapa de Estadísticas
@@ -441,10 +441,29 @@ function mini(id) {
   try { dibujar3D(g, t, pose, mm.atras ? -40 : 32, 10, zonas, caja, 8); } catch (e) { /* nada */ }
   const url = cv.toDataURL('image/png'); cacheMini.set(id, url); return url;
 }
+// v2.80.0 la miniatura es la imagen del 3D; si no existe o no carga, el muñeco dibujado de siempre
+const fallidas = new Set(), listas = new Set();
+const conFoto = (id) => tieneImagen(id) && !fallidas.has(id);
+function ponerMini(im) {
+  const id = im.dataset.mu;
+  if (!conFoto(id)) { im.src = mini(id); return; }
+  im.onload = () => listas.add(id);
+  im.onerror = () => { im.onerror = im.onload = null; fallidas.add(id); im.src = mini(id); };
+  im.src = imagen(id, 'm');
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', () => fallidas.clear());
+  // al cambiar hombre/mujer en la ficha 3D, las imágenes que ya están en pantalla también cambian
+  window.addEventListener('af-3d-sexo', () => {
+    listas.clear();
+    document.querySelectorAll('img.mu-mini[src]').forEach((im) => { if (conFoto(im.dataset.mu)) ponerMini(im); });
+    document.querySelectorAll('img[data-foto3d]').forEach((im) => { const [id, n] = im.dataset.foto3d.split(':'); im.src = imagen(id, n); });
+  });
+}
 function atenderCola() {
   colaActiva = true;
   const fin = performance.now() + 12;
-  while (cola.length && performance.now() < fin) { const im = cola.shift(); if (im.isConnected && !im.getAttribute('src')) im.src = mini(im.dataset.mu); }
+  while (cola.length && performance.now() < fin) { const im = cola.shift(); if (im.isConnected && !im.getAttribute('src')) ponerMini(im); }
   if (cola.length) requestAnimationFrame(atenderCola); else colaActiva = false;
 }
 const ioMini = typeof IntersectionObserver === 'function' ? new IntersectionObserver((ents) => {
@@ -453,8 +472,8 @@ const ioMini = typeof IntersectionObserver === 'function' ? new IntersectionObse
 }, { rootMargin: '200px' }) : null;
 function vigilar(raiz) {
   raiz.querySelectorAll('img[data-mu]:not([src])').forEach((im) => {
-    if (cacheMini.has(im.dataset.mu)) im.src = cacheMini.get(im.dataset.mu);
-    else if (ioMini) ioMini.observe(im); else im.src = mini(im.dataset.mu);
+    if (conFoto(im.dataset.mu) ? listas.has(im.dataset.mu) : cacheMini.has(im.dataset.mu)) ponerMini(im);
+    else if (ioMini) ioMini.observe(im); else ponerMini(im);
   });
 }
 if (typeof MutationObserver === 'function' && typeof document !== 'undefined') {
@@ -483,6 +502,21 @@ const giroDe = (m) => (m && m.atras ? -40 : 35); // ángulo del 3D: de atrás si
 export function demo(caja, ej) {
   const t = ej && plantilla(ej.id);
   if (!t) { caja.innerHTML = ''; return false; }
+  if (conFoto(ej.id)) { // v2.80.0 dos imágenes del 3D (inicio y final); si alguna no carga, vuelve el muñeco
+    const m3 = musculos3d(ej.id), en = enIngles(), nom = (POR_ID[ej.id] || {}).grupo === 'Cardio' ? ['1', '2'] : en ? ['Start', 'End'] : ['Inicio', 'Final'];
+    caja.innerHTML = `<div class="mu-caja"><b class="mu-tit">📖 Cómo se hace</b>
+    <div class="mu-vistas" data-sin-traducir>${nom.map((n, i) => `<div class="mu-v mu-foto"><img data-foto3d="${esc(ej.id)}:${i + 1}" alt="${esc(ej.nombre || '')}, ${n}"><span>${n}</span></div>`).join('')}</div>
+    ${LEYENDA}<div data-sin-traducir>${chips(m3)}</div><button type="button" class="btn-sec mu-ver" data-sin-traducir>${tiene3d(ej.id) ? `▶️ ${en ? 'See it move (3D)' : 'Ver en movimiento (3D)'}` : `🔄 ${en ? 'View in 3D' : 'Ver en 3D'}`}</button></div>`;
+    const mia = caja.firstElementChild;
+    caja.querySelectorAll('img').forEach((im, i) => {
+      im.onerror = () => { if (!mia.isConnected) return; fallidas.add(ej.id); demo(caja, ej); };
+      im.src = imagen(ej.id, i + 1);
+    });
+    // internet muy lento (gimnasio): si en 5 s no llegaron, sale el muñeco y no quedan recuadros vacíos
+    setTimeout(() => { const f = mia.isConnected && [...mia.querySelectorAll('img')].find((im) => !im.complete); if (f && f.onerror) f.onerror(); }, 5000);
+    caja.querySelector('.mu-ver').onclick = () => abrirFicha(ej);
+    return true;
+  }
   const m = musculosDe(ej), vs = vistas2d(t, m);
   caja.innerHTML = `<div class="mu-caja"><b class="mu-tit">📖 Cómo se hace</b>
     <div class="mu-vistas">${vs.map(([, n]) => `<div class="mu-v"><canvas role="img" aria-label="${esc(ej.nombre || '')}, ${n}"></canvas><span>${n}</span></div>`).join('')}</div>

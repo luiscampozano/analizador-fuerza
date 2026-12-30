@@ -20,6 +20,12 @@ const sexoInicial = () => {
   try { return JSON.parse(leer('af_nutri_perfil') || '{}').sexo === 'm' ? 'female' : 'male'; } catch (e) { return 'male'; }
 };
 
+// v2.80.0 imágenes del 3D (inicio = 1, final = 2, miniatura = m) para «Cómo se hace» y las listas: 5-25 KB cada una.
+// Si una no carga (sin internet la primera vez), js/muneco.js pone el muñeco de siempre.
+export const tieneImagen = (id) => Object.prototype.hasOwnProperty.call(EJ3D, id || '');
+export const imagen = (id, cual) => `${BASE}/img/${EJ3D[id][0]}-${sexoInicial()}-${cual}.webp`;
+export const musculos3d = (id) => { const n = tx(MUSC3D_ES, MUSC3D_EN), p = [], s = []; for (const [i, f] of EJ3D[id][1]) (f * 0.8 >= 0.55 ? p : s).push(n[i]); return { pri: p, sec: s }; };
+
 // un solo visor para toda la app: se mueve de una ficha a otra (los teléfonos permiten pocos lienzos 3D a la vez)
 let visor = null, lienzo = null, turno = 0, alCuadro = null, quiere = true, seVe = false;
 const quieto = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -90,7 +96,7 @@ async function abrir(caja, muneco, ej, conMusculos) {
   d.querySelectorAll('[data-s]').forEach((x) => (x.onclick = async () => {
     const nuevo = x.dataset.s; if (nuevo === sexo) return;
     const t = ++turno; d.classList.add('e3-cargando');
-    try { if (!(await v.load(archivo, nuevo, fuerza)) || t !== turno || !d.isConnected) return; sexo = nuevo; try { localStorage.setItem('af_3d_sexo', sexo); } catch (e) { /* nada */ } err = -1; cargado(); pintar(); } catch (e) { /* sin internet: sigue el cuerpo que ya estaba */ } finally { d.classList.remove('e3-cargando'); }
+    try { if (!(await v.load(archivo, nuevo, fuerza)) || t !== turno || !d.isConnected) return; sexo = nuevo; try { localStorage.setItem('af_3d_sexo', sexo); } catch (e) { /* nada */ } dispatchEvent(new Event('af-3d-sexo')); err = -1; cargado(); pintar(); } catch (e) { /* sin internet: sigue el cuerpo que ya estaba */ } finally { d.classList.remove('e3-cargando'); }
   }));
   // el 3D reemplaza al muñeco y sus músculos; los pasos («Cómo hacerlo») se quedan
   lienzo.setAttribute('aria-label', `${ej.nombre || ''} 3D`);

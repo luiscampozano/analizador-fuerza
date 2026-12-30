@@ -6,3 +6,4 @@
 - Agregar un ejercicio: línea en `mapa.txt`, traducir etiquetas nuevas, `generar.py`, subir los archivos a `datos-3d` y publicar.
   No cambiar archivos ya publicados en `v1/` (los teléfonos los guardan): usar `v2/` y cambiar `BASE` en js/ejercicios3d.js.
 - El visor también se guarda para siempre: si cambia, subir el número del nombre (`visor3d-2.js`) y ajustar js/ejercicios3d.js.
+- Imágenes: junto a `data/` y el visor (como `visor3d.js`), `node imagenes.mjs` y `python3 comprimir.py` crean `data/img` (→ `v1/img`).
