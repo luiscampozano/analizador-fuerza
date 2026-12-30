@@ -8,6 +8,21 @@ versión publicada y qué quedó pendiente. Escribe en español sencillo.
 
 ## 2026-12-30
 
+### 08:27 · v2.81.1 — Conteo: zancada, búlgara y encogimientos
+- **Pidió:** Luis: arreglar el conteo en esos tres ejercicios («Si»), publicando solo si suben los aciertos.
+- **Hecho:** (1) `js/ritmo.js`, el «árbitro»: mira hombros, cadera, muñecas, codos y rodillas; si 3 o más ven el mismo ritmo
+  parejo y el contador normal vio menos del 60 % de la serie, manda el árbitro. (2) Búlgara con las dos piernas en el video:
+  el ángulo de una sola rodilla ya no borra las reps de la otra, y la segunda pierna empieza en su primer fondo.
+- **Medido (68 videos):** exactos 33 → 34, a 1 rep o menos 49 → 52, error total 110 → 85 reps; ningún video empeoró.
+  Encogimientos 2 → 9 (real 9), zancada 2 → 13 (real 14), búlgara 10 → 17 (real 18). Muñecos 3359 → 3368 de 3570.
+- **Se probó y se descartó:** que el árbitro agregue reps sueltas que faltan (acertaba en el hack contando el acomodo, y
+  empeoraba a los muñecos). Ojo: las reglas se ajustaron mirando estos mismos videos; faltan videos nuevos para confirmarlo.
+- **Revisión del otro Claude:** aprobado; se agregaron sus dos mejoras (si la cámara se mece y los tobillos también, el
+  árbitro no interviene; tampoco en ejercicios a un brazo o una pierna).
+- **Límites conocidos:** al final de la zancada, al acercarse a la cámara, las 2 últimas reps salen con velocidad y potencia
+  imposibles (ya pasaba); rebotes chicos y parejos tras 2 reps pesadas pueden contarse; un muñeco de rumano empeoró (5→9).
+- **Pendiente:** brazos tapados (aperturas, press y curl con mancuernas, remo en máquina) y extensión de cuádriceps.
+
 ### 07:43 · v2.81.0 — 9 deportes con animación real y diagnóstico del conteo
 - **Pidió:** Luis: usar la librería de deportes que encontró (Booca All Sports) y revisar por qué falla el conteo («Haz
   ambas»); aprobó el boceto de los deportes («Si dale»), con revisión del otro Claude.

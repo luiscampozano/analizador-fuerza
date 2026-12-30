@@ -1,5 +1,6 @@
 // Motor fisico (port del motor Python validado con el remo de prueba).
 // Entrada: puntos MediaPipe por cuadro. Salida: posicion, velocidad, aceleracion, fuerza, potencia y repeticiones.
+import { arbitro } from './ritmo.js';
 import { contarPorAngulos, preferirAngulos, contarAlterno } from './conteo.js';
 import { DE_UNA_PIERNA, cortePorPies } from './piernas.js';
 
@@ -486,7 +487,10 @@ export function analizar(full, fps, ej, cfg) {
     // pierna (pararse, mover los pies) es un movimiento enorme y cada pierna puede verse con otro recorrido en la camara
     corte = !cfg.inicio && !cfg.fin && DE_UNA_PIERNA.test(ej.id || '') ? cortePorPies(full, fps) : null;
     if (corte && corte.ini - corte.fin < fps) corte = null; // cambio instantaneo (sin pausa): no hace falta separar
-    const tramos = corte ? [[0, corte.fin], [corte.ini, n]] : [[0, n]];
+    // v2.81.1 el corte puede caer a mitad de la primera subida de la segunda pierna: el tramo empieza en ese fondo (hasta 1 s antes)
+    let ini2 = corte ? corte.ini : 0;
+    if (corte) for (let i = corte.ini; i >= Math.max(corte.fin, corte.ini - fps); i--) if (s[i] < s[ini2]) ini2 = i;
+    const tramos = corte ? [[0, corte.fin], [ini2, n]] : [[0, n]];
     pares = [];
     for (const [a0, b0] of tramos) {
       const ss = corte ? s.slice(a0, b0) : s;
@@ -613,7 +617,7 @@ export function analizar(full, fps, ej, cfg) {
     // quitarle reps: de frente o con paneo el angulo visto en 2D se deforma y se salta reps (muñecos 3D)
     const recs = reps.map((r) => r.recorrido_cm), mRec = mediana(recs);
     const parejas = reps.length >= 3 && recs.every((x) => Math.abs(x - mRec) <= 0.25 * mRec);
-    if (c && preferirAngulos(reps.length, c) && !(parejas && c.n < reps.length)) ventanas = c.reps;
+    if (c && preferirAngulos(reps.length, c) && !(parejas && c.n < reps.length) && !(dosPiernas(corte, reps) && c.n < reps.length)) ventanas = c.reps;
   }
   {
     if (ventanas) {
@@ -644,6 +648,16 @@ export function analizar(full, fps, ej, cfg) {
       // v2.36.9 fuera las "reps" sin recorrido real o que bajan (velocidad <= 0): no son reps medibles
       marcarReps(reps);
       conteo.usado = 'angulos';
+    }
+  }
+  // v2.81.1 el árbitro (js/ritmo.js): si el contador se saltó casi toda la serie y 3 o más partes del cuerpo la ven, manda él
+  if (!ej.sinRitmo && !Array.isArray(cfg.ventanas) && cfg.inicio == null && cfg.fin == null && !corte) {
+    const r = arbitro(cfg.frames, ej, reps.length, ej.cuenta === 'fondos' || DE_UNA_PIERNA.test(ej.id || ''));
+    if (r) { // se mide la altura del punto en la imagen, sin el ancla (con ella la serie casi no se veía)
+      const fija = medianaMovil(mPx.map((x) => [x, 0]), fps * 4).map((p) => p[0]);
+      const vent = r.map(([t0, t1]) => [Math.max(0, Math.round(t0 * fps)), Math.min(n - 1, Math.round(t1 * fps))]).filter(([x, y]) => y - x > 2);
+      const o = analizar(full, fps, { ...ej, ancla: null, eje: 'vertical', detector: null }, { ...cfg, mPx: fija, sinAngulos: true, ventanas: vent });
+      if (o.reps.length > reps.length) { o.conteo = { ...conteo, usado: 'ritmo', ritmo: o.reps.length }; return o; }
     }
   }
   const valido = new Array(n).fill(false);
@@ -719,6 +733,9 @@ export function quitarPreparacion(reps, full, fps, ej, rel, mPx, altura = 1.7) {
   return reps.slice(i0, i1 + 1);
 }
 
+// v2.81.1 las dos piernas en el mismo video: el ángulo mira una sola rodilla y perdería las reps de la otra pierna
+const dosPiernas = (corte, reps) => !!corte && reps.filter((r) => r.tope < corte.corte).length >= 3 && reps.filter((r) => r.tope >= corte.corte).length >= 3;
+
 // Ejercicios alternos (curl alterno): cada brazo se analiza por separado y luego se unen las repeticiones en orden.
 function analizarAlterno(full, fps, ej, cfg) {
   const mPx = escala(full, fps, cfg.altura);
@@ -775,7 +792,7 @@ function analizarUnilateral(full, fps, ej, cfg) {
   // a un brazo se sigue una mano; a una pierna, un pie o una rodilla (el lado que mas se mueve)
   const lados = { pies: ['pie_i', 'pie_d'], rodillas: ['rodilla_i', 'rodilla_d'] }[ej.punto] || ['mano_i', 'mano_d'];
   const lado = rango(MP[lados[1]][0]) > rango(MP[lados[0]][0]) ? 1 : 0;
-  const res = analizar(full, fps, { ...ej, unilateral: false, punto: lados[lado] }, { ...cfg, mPx });
+  const res = analizar(full, fps, { ...ej, unilateral: false, sinRitmo: true, punto: lados[lado] }, { ...cfg, mPx });
   res.ladoActivo = new Array(res.n).fill(lado);
   res.puntosLado = [MP[lados[0]], MP[lados[1]]];
   res.lado = lado ? 'der' : 'izq';
@@ -784,8 +801,8 @@ function analizarUnilateral(full, fps, ej, cfg) {
   const corte = cambioDeLado(full, fps, MP[lados[0]][0], MP[lados[1]][0], anclaPar);
   if (corte) {
     const tc = corte.t / fps, ini = cfg.inicio || null, fin = cfg.fin || null;
-    const rA = analizar(full, fps, { ...ej, unilateral: false, punto: lados[corte.primero] }, { ...cfg, mPx, inicio: ini, fin: fin != null ? Math.min(fin, tc) : tc });
-    const rB = analizar(full, fps, { ...ej, unilateral: false, punto: lados[1 - corte.primero] }, { ...cfg, mPx, inicio: Math.max(ini || 0, tc), fin });
+    const rA = analizar(full, fps, { ...ej, unilateral: false, sinRitmo: true, punto: lados[corte.primero] }, { ...cfg, mPx, inicio: ini, fin: fin != null ? Math.min(fin, tc) : tc });
+    const rB = analizar(full, fps, { ...ej, unilateral: false, sinRitmo: true, punto: lados[1 - corte.primero] }, { ...cfg, mPx, inicio: Math.max(ini || 0, tc), fin });
     if (rA.reps.length >= 2 && rB.reps.length >= 2) {
       const unir = (x, y2) => x.slice(0, corte.t).concat(y2.slice(corte.t));
       for (const k of ['s', 'v', 'a', 'fuerza', 'potencia', 'dirs', 'valido']) res[k] = unir(rA[k], rB[k]);
