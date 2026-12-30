@@ -6,6 +6,21 @@ versión publicada y qué quedó pendiente. Escribe en español sencillo.
 
 ---
 
+## 2026-12-29
+
+### 22:00 · v2.79.0 — «Cómo se hace» en 3D real (172 ejercicios)
+- **Pidió:** Luis: usar la colección de ejercicios en 3D que encontró en X; probó la muestra de 5 en su celular y aprobó
+  («Se ve súper bien, hay que implementarlo de una»).
+- **Hecho:** `js/ejercicios3d.js` + `js/datos3d.js` (generado con docs/3d/generar.py): cuerpo de hombre y mujer, músculos
+  naranja/morado, 3 errores comunes con «Así no / Así sí», pausa, lento. Se descarga solo al tocar «Ver en 3D» (≈3 MB la
+  primera vez) y queda sin internet en la caché `af-3d-v1` del service worker (no se borra al actualizar; tope 60 MB).
+  Archivos en la rama `datos-3d` (99 MB) → se publican en /3d/v1 como archivos estáticos: no gastan peticiones de los
+  workers que Luis comparte con DataLab Ec (por eso no se usó R2). Se revisó cada ejercicio con la vista. Sin internet o
+  sin 3D queda el muñeco. Licencia MIT, créditos en Perfil y vendor/ejercicios3d. Recorrido e2e nuevo `ver3d`.
+- **Pendiente:** 28 ejercicios siguen con el muñeco (boxeo, deportes, remo de riel, etc.); idea: unir los errores del
+  analizador con el error en 3D; idea de Luis (Styrki): sustitutos si la máquina está ocupada. Google Play: volver a
+  solicitar producción hacia el 9 de enero si los testers usan la app.
+
 ## 2026-12-26
 
 ### 10:52 · (sin cambio de versión web) — Android 1.0.1 enviada a la prueba cerrada de Google Play

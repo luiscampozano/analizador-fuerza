@@ -10,6 +10,7 @@ import { POR_ID } from './ejercicios.js';
 import { PASOS } from './pasos.js'; // v2.72.0 3 pasos por ejercicio
 import { PASOS_EN } from './pasos_en.js';
 import { enIngles } from './idioma.js';
+import { montar as montar3d } from './ejercicios3d.js'; // v2.79.0 3D real
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const COLP = '#FF6A2B', COLS = '#8B5CF6'; // principal (naranja) y secundario (morado), como el mapa de Estadísticas
@@ -493,12 +494,13 @@ export function demo(caja, ej) {
 // muñeco 3D que gira (ficha del ejercicio)
 // v2.72.0 los 3 pasos de cada ejercicio (js/pasos.js)
 const pasosHtml = (id) => { const p = (enIngles() && PASOS_EN[id]) || PASOS[id]; return p ? `<b class="mu-pasos-t">Cómo hacerlo</b><ol class="mu-pasos">${p.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''; };
-export function vista3d(caja, ej, conMusculos = true) {
+export function vista3d(caja, ej, conMusculos = true, auto = false) {
   const t = ej && plantilla(ej.id);
   if (!t) { caja.innerHTML = ''; return false; }
   const m = musculosDe(ej);
   caja.innerHTML = `<div class="mu-3d"><canvas role="img" aria-label="${esc(ej.nombre || 'Ejercicio')} en 3D"></canvas></div><p class="mu-gira">☝️ Gira solo; arrástralo para verlo desde otro lado</p>${conMusculos && m.pri.length ? LEYENDA + chips(m) : ''}${pasosHtml(ej.id)}`;
   vistaGiro(caja.querySelector('canvas'), t, m.zonas, giroDe(m));
+  montar3d(caja, ej, { auto, conMusculos });
   return true;
 }
 export function abrirFicha(ej) {
@@ -508,9 +510,9 @@ export function abrirFicha(ej) {
   document.getElementById('mu-sub').textContent = [def.equipo, def.grupo].filter(Boolean).join(' · ');
   volverA = document.activeElement;
   md.style.display = 'flex';
-  vista3d(document.getElementById('mu-cuerpo'), def);
+  vista3d(document.getElementById('mu-cuerpo'), def, true, true); // v2.79.0 aquí ya se tocó «Ver en 3D»: descarga de una
   document.getElementById('mu-pasos').innerHTML = ''; // los pasos ya van dentro de vista3d
-  document.getElementById('mu-cerrar').focus();
+  document.getElementById('mu-cerrar').focus({ preventScroll: true }); md.querySelector('.mu-modal-caja').scrollTop = 0;
 }
 let volverA = null;
 if (typeof document !== 'undefined') {

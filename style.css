@@ -1575,6 +1575,23 @@ html.ios body::before { content: ''; position: fixed; top: 0; left: 0; right: 0;
 .mu-pasos-t { display: block; margin-top: 12px; font-size: 15px; }
 .mu-pasos li { margin: 4px 0; color: var(--text-main); }
 
+/* v2.79.0 ejercicios en 3D real (js/ejercicios3d.js) */
+.e3-nota { text-align: center; margin: 6px 0 0; }
+.e3-vis { position: relative; border-radius: 12px; overflow: hidden; background: radial-gradient(circle at 50% 38%, #34344d, #14141f 72%); height: min(52vh, 420px); }
+.e3-lienzo { width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+.e3-cargando .e3-vis { opacity: .45; }
+.e3-et { position: absolute; left: 10px; top: 10px; border-radius: 999px; padding: 2px 12px; font-size: 13px; font-weight: 600; background: #0f7a48; color: #fff; }
+.e3-et.mal { background: #C62828; }
+.e3-ctl { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.e3-ctl[hidden], .e3-et[hidden] { display: none; }
+.e3-ctl .btn-sec { min-height: 44px; width: auto; }
+.e3-ctl .chip { min-height: 40px; }
+.e3-barra { flex: 1 1 100px; min-width: 0; height: 44px; accent-color: var(--accent-green); }
+.e3-lento { background: var(--accent-green); border-color: var(--accent-green); }
+.e3-err { display: grid; gap: 6px; margin-top: 6px; }
+.e3-err .btn-sec { text-align: left; width: 100%; min-height: 44px; }
+.e3-err .e3-on { background: #C62828; border-color: #C62828; color: #fff; }
+
 /* v2.73.0 idioma en la bienvenida */
 .bv-idioma { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 6px; }
 .bv-idioma .chip { padding: 4px 12px; }
