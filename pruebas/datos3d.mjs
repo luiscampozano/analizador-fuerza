@@ -8,5 +8,6 @@ for (const [archivo] of Object.values(EJ3D)) for (const s of ['male', 'female'])
   const eq = [h.prop, h.stationary, ...(h.pieces || []).map((p) => p[0]), ...(h.rigid || [])].filter(Boolean);
   for (const x of [`rigs/${h.rig}`, ...eq.map((n) => `equipment/${n}`)]) { hay(x + '.bin'); hay(x + '.json'); }
 }
+for (const k of ['futbol', 'basquet', 'voley', 'tenis', 'boxeo', 'patinaje', 'kayak', 'bicicleta', 'baile']) { hay(`img/dep-${k}.webp`); hay(`img/dep-${k}-m.webp`); } // v2.81.0 deportes
 if (faltan.size) { console.log('FALTAN', faltan.size, [...faltan].slice(0, 10)); process.exit(1); }
 console.log('OK', Object.keys(EJ3D).length, 'ejercicios en 3D completos');

@@ -1578,6 +1578,8 @@ html.ios body::before { content: ''; position: fixed; top: 0; left: 0; right: 0;
 /* v2.79.0 ejercicios en 3D real (js/ejercicios3d.js) */
 .en-sel-item > span:first-child:has(.fig-mini) { width: 44px; flex: none; } /* v2.80.0 el dibujo ya no toca el nombre */
 .mu-foto img { width: 100%; aspect-ratio: 9 / 11; object-fit: contain; display: block; border-radius: 12px; background: radial-gradient(circle at 50% 38%, #34344d, #14141f 72%); }
+.mu-dep img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; display: block; border-radius: 12px; background: #131320; } /* v2.81.0 deportes */
+.fig-demo .mu-dep img { aspect-ratio: auto; height: 260px; }
 .e3-nota { text-align: center; margin: 6px 0 0; }
 .e3-vis { position: relative; border-radius: 12px; overflow: hidden; background: radial-gradient(circle at 50% 38%, #34344d, #14141f 72%); height: min(52vh, 420px); }
 .e3-lienzo { width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }

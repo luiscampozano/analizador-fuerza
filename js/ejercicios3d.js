@@ -23,6 +23,11 @@ const sexoInicial = () => {
 // v2.80.0 imágenes del 3D (inicio = 1, final = 2, miniatura = m) para «Cómo se hace» y las listas: 5-25 KB cada una.
 // Si una no carga (sin internet la primera vez), js/muneco.js pone el muñeco de siempre.
 export const tieneImagen = (id) => Object.prototype.hasOwnProperty.call(EJ3D, id || '');
+// v2.81.0 deportes: una animación corta (65-340 KB) que se repite sola, y su miniatura. Movimientos y figura de Booca All
+// Sports (booca.org, CC BY 4.0) con fondo oscuro y músculos en naranja; ver vendor/ejercicios3d/LICENCIA-booca.txt
+const DEPORTES = ['futbol', 'basquet', 'voley', 'tenis', 'boxeo', 'patinaje', 'kayak', 'bicicleta', 'baile'];
+export const esDeporte = (id) => DEPORTES.includes(id);
+export const deporte = (id, mini) => `${BASE}/img/dep-${id}${mini ? '-m' : ''}.webp`;
 export const imagen = (id, cual) => `${BASE}/img/${EJ3D[id][0]}-${sexoInicial()}-${cual}.webp`;
 export const musculos3d = (id) => { const n = tx(MUSC3D_ES, MUSC3D_EN), p = [], s = []; for (const [i, f] of EJ3D[id][1]) (f * 0.8 >= 0.55 ? p : s).push(n[i]); return { pri: p, sec: s }; };
 

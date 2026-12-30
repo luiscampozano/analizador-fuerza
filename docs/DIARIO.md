@@ -6,6 +6,23 @@ versión publicada y qué quedó pendiente. Escribe en español sencillo.
 
 ---
 
+## 2026-12-30
+
+### 07:43 · v2.81.0 — 9 deportes con animación real y diagnóstico del conteo
+- **Pidió:** Luis: usar la librería de deportes que encontró (Booca All Sports) y revisar por qué falla el conteo («Haz
+  ambas»); aprobó el boceto de los deportes («Si dale»), con revisión del otro Claude.
+- **Hecho:** fútbol, básquet, vóley, tenis/pádel, boxeo al saco, patinaje, kayak, bicicleta y baile: animación que se repite
+  en «Cómo se hace» y en la ficha, y miniatura en las listas. Dibujadas de cero con fondo oscuro y músculos en naranja
+  (docs/3d/LEEME.md). 1,3 MB en total en la rama `datos-3d` (v1/img/dep-*). Sin internet queda el muñeco. Crédito en
+  pantalla, en Perfil y en vendor/ejercicios3d/LICENCIA-booca.txt (CC BY 4.0). Recorrido `ver3d` ampliado.
+- **Diagnóstico del conteo (sin cambiar la app):** 33 de 68 videos exactos, 49 con 1 rep o menos de diferencia, 110 reps de
+  error: 40 por reps que se ven claras y no se cuentan (zancada 14→2, búlgara 18→10, encogimientos 9→2, extensión 11→7,
+  hack, jalón), 33 por brazo tapado (aperturas, press y curl con mancuernas, remo en máquina), 23 por cuerpo perdido (hack
+  de lejos, rack pull, dominadas), 8 por contar al empezar o dejar el peso, 6 otros. Se probó copiar el lado mejor visto
+  sobre el otro en todos los ejercicios: arregla unos y daña otros (32 aciertos); descartado.
+- **Pendiente:** arreglar el conteo empezando por zancada, búlgara y encogimientos (publicar solo si suben los aciertos).
+  Quedan 19 ejercicios con el muñeco.
+
 ## 2026-12-29
 
 ### 23:20 · v2.80.0 — Imágenes del 3D en «Cómo se hace» y en las listas

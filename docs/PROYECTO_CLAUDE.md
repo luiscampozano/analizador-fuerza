@@ -1,7 +1,7 @@
 # FuerzaPro — Documento maestro para el Proyecto de Claude
 
 **Autor del proyecto:** Ing. Luis Campozano, MBA
-**Actualizado:** 29 de diciembre de 2026 · **Versión en producción:** v2.80.0
+**Actualizado:** 30 de diciembre de 2026 · **Versión en producción:** v2.81.0
 **App:** https://fuerzapro.pages.dev · **Repositorio:** https://github.com/luiscampozano/analizador-fuerza
 
 Este documento tiene cuatro partes:
@@ -364,6 +364,7 @@ bloqueos, reportes, fallos.
 | v2.78.0 | IA de comida: guía `PLATOS_EC` de platos ecuatorianos (foto y texto) y aprendizaje de correcciones: tabla D1 `aprendizaje_comida` + `POST /api/ia/aprender` (sin foto; se borra con la cuenta; tope 40/día). Privacidad es/en. |
 | v2.79.0 | «Cómo se hace» en 3D real para 172 ejercicios (TalktoFit 3D Exercises, MIT): `js/ejercicios3d.js`, `js/datos3d.js` (generado: docs/3d), visor en `vendor/ejercicios3d` (three.js + código modificado en docs/3d/src). Archivos en la rama `datos-3d`, publicados en /3d/v1; caché propia `af-3d-v1` en sw.js. |
 | v2.80.0 | «Cómo se hace» (Analizar) y las miniaturas de las listas usan imágenes del 3D (`3d/v1/img`, caché `af-3d-img-v1`); el muñeco queda de respaldo y para los ejercicios sin 3D. |
+| v2.81.0 | 9 deportes con animación (`3d/v1/img/dep-*.webp`, Booca All Sports, CC BY 4.0) en «Cómo se hace», la ficha y las listas; el muñeco queda de respaldo. |
 | v2.60.0 | Créditos IA por mes 10/90/300/900 y tope global 1.000/día. Avisos una sola vez: 🎁 regalo de plan (con sus días) y ⭐ llegada de los planes (solo a Gratis). En la web, enlaces a App Store (id6832380426) y «Google Play muy pronto». |
 | v2.59.0 | Precisión «Automática · recomendada» (nueva por defecto): empieza en Normal y, si el análisis va a tardar más de 70 s (límite también del botón manual), pasa sola a Rápida en ese video y avisa. Quien tenía «Normal» guardada pasa una vez a Automática (af_calidad_auto). |
 | v2.58.0 | Si el análisis va a tardar más de 40 s aparece «⚡ Seguir en modo Rápido» (reinicia con la IA liviana y la deja elegida). La imagen de 960 px se descartó (banco: 2/5 vs 3/5 reps, velocidades hasta ±16 %). |

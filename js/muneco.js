@@ -10,7 +10,7 @@ import { POR_ID } from './ejercicios.js';
 import { PASOS } from './pasos.js'; // v2.72.0 3 pasos por ejercicio
 import { PASOS_EN } from './pasos_en.js';
 import { enIngles } from './idioma.js';
-import { montar as montar3d, tiene3d, tieneImagen, imagen, musculos3d } from './ejercicios3d.js'; // v2.79.0 3D real; v2.80.0 imágenes
+import { montar as montar3d, tiene3d, tieneImagen, imagen, musculos3d, esDeporte, deporte } from './ejercicios3d.js'; // v2.79.0 3D real; v2.80.0 imágenes
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const COLP = '#FF6A2B', COLS = '#8B5CF6'; // principal (naranja) y secundario (morado), como el mapa de Estadísticas
@@ -443,13 +443,13 @@ function mini(id) {
 }
 // v2.80.0 la miniatura es la imagen del 3D; si no existe o no carga, el muñeco dibujado de siempre
 const fallidas = new Set(), listas = new Set();
-const conFoto = (id) => tieneImagen(id) && !fallidas.has(id);
+const conFoto = (id) => (tieneImagen(id) || esDeporte(id)) && !fallidas.has(id);
 function ponerMini(im) {
   const id = im.dataset.mu;
   if (!conFoto(id)) { im.src = mini(id); return; }
   im.onload = () => listas.add(id);
   im.onerror = () => { im.onerror = im.onload = null; fallidas.add(id); im.src = mini(id); };
-  im.src = imagen(id, 'm');
+  im.src = esDeporte(id) ? deporte(id, true) : imagen(id, 'm');
 }
 if (typeof window !== 'undefined') {
   window.addEventListener('online', () => fallidas.clear());
@@ -498,11 +498,24 @@ function vistas2d(t, m = {}) {
   return [[0, 'De lado'], acostado ? [a ? -40 : 40, 'Diagonal', 22] : a ? [-90, 'De atrás'] : [90, 'De frente']];
 }
 const giroDe = (m) => (m && m.atras ? -40 : 35); // ángulo del 3D: de atrás si los músculos principales están atrás
+// v2.81.0 deportes: el muñeco sale primero y, cuando la animación termina de bajar, la reemplaza. Sin internet (o con las
+// animaciones apagadas en el teléfono) se queda el muñeco. `poner` recibe la caja lista.
+function animar(ej, poner) {
+  if (!esDeporte(ej.id) || quieto()) return;
+  const im = new Image(), en = enIngles();
+  im.alt = `${(POR_ID[ej.id] || ej).nombre || ''}, ${en ? 'animation' : 'animación'}`;
+  im.onload = () => {
+    const d = document.createElement('div'); d.className = 'mu-dep'; d.dataset.sinTraducir = '';
+    d.innerHTML = `<p class="mu-gira">🔁 ${en ? 'Loops on its own · Animation' : 'Se repite sola · Animación'}: Booca All Sports (CC BY 4.0)</p>`;
+    d.prepend(im); poner(d);
+  };
+  im.src = deporte(ej.id);
+}
 // Analizar: muñeco 2D moviéndose (dos vistas), músculos y botón para la ficha 3D. Devuelve false si no hay muñeco.
 export function demo(caja, ej) {
   const t = ej && plantilla(ej.id);
   if (!t) { caja.innerHTML = ''; return false; }
-  if (conFoto(ej.id)) { // v2.80.0 dos imágenes del 3D (inicio y final); si alguna no carga, vuelve el muñeco
+  if (tieneImagen(ej.id) && conFoto(ej.id)) { // v2.80.0 dos imágenes del 3D (inicio y final); si alguna no carga, vuelve el muñeco
     const m3 = musculos3d(ej.id), en = enIngles(), nom = (POR_ID[ej.id] || {}).grupo === 'Cardio' ? ['1', '2'] : en ? ['Start', 'End'] : ['Inicio', 'Final'];
     caja.innerHTML = `<div class="mu-caja"><b class="mu-tit">📖 Cómo se hace</b>
     <div class="mu-vistas" data-sin-traducir>${nom.map((n, i) => `<div class="mu-v mu-foto"><img data-foto3d="${esc(ej.id)}:${i + 1}" alt="${esc(ej.nombre || '')}, ${n}"><span>${n}</span></div>`).join('')}</div>
@@ -522,6 +535,8 @@ export function demo(caja, ej) {
     <div class="mu-vistas">${vs.map(([, n]) => `<div class="mu-v"><canvas role="img" aria-label="${esc(ej.nombre || '')}, ${n}"></canvas><span>${n}</span></div>`).join('')}</div>
     ${m.pri.length ? LEYENDA : ''}${chips(m)}<button type="button" class="btn-sec mu-ver">🔄 Ver en 3D</button></div>`;
   caja.querySelectorAll('canvas').forEach((cv, i) => vistaPlana(cv, t, vs[i][0], m.zonas, vs[i][2] || 0));
+  const vistas = caja.querySelector('.mu-vistas'), bt = caja.querySelector('.mu-ver');
+  animar(ej, (d) => { if (!vistas.isConnected) return; vistas.replaceWith(d); bt.dataset.sinTraducir = ''; bt.textContent = enIngles() ? '🔍 See it bigger, with the steps' : '🔍 Ver más grande y los pasos'; });
   caja.querySelector('.mu-ver').onclick = () => abrirFicha(ej);
   return true;
 }
@@ -535,6 +550,8 @@ export function vista3d(caja, ej, conMusculos = true, auto = false) {
   caja.innerHTML = `<div class="mu-3d"><canvas role="img" aria-label="${esc(ej.nombre || 'Ejercicio')} en 3D"></canvas></div><p class="mu-gira">☝️ Gira solo; arrástralo para verlo desde otro lado</p>${conMusculos && m.pri.length ? LEYENDA + chips(m) : ''}${pasosHtml(ej.id)}`;
   vistaGiro(caja.querySelector('canvas'), t, m.zonas, giroDe(m));
   montar3d(caja, ej, { auto, conMusculos });
+  const mu = caja.querySelector('.mu-3d'), gira = caja.querySelector('.mu-gira');
+  animar(ej, (d) => { if (!mu.isConnected) return; gira.remove(); mu.replaceWith(d); });
   return true;
 }
 export function abrirFicha(ej) {

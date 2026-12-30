@@ -31,6 +31,15 @@ const HAY = fs.existsSync(path.resolve(__dirname, '../../3d/v1/skins/male.jpg'))
       ok(await p.evaluate(() => [...document.querySelectorAll('#ej-demo img[data-foto3d], .mu-mini[src*="3d/"]')].every((x) => x.src.includes('-female-'))), 'las imágenes cambian al cuerpo elegido');
       await p.click('#mu-cerrar'); await ver.click(); await p.waitForSelector('#mu-modal .e3-lienzo'); ok((await p.locator('.e3-lienzo').count()) === 1, 'se puede cerrar y volver a abrir');
     }
+    // v2.81.0 deportes: animación si están los archivos; si no, el muñeco
+    if (await p.isVisible('#mu-modal')) await p.click('#mu-cerrar');
+    await p.click('#btn-cambiar'); await p.click('#secc-ej [data-s="deportes"]'); await p.waitForTimeout(700); await foto('3_deportes');
+    await p.click('#lista-ej [data-id="futbol"]');
+    if (HAY) await p.waitForSelector('#ej-demo .mu-dep img', { timeout: 15000 }); else await p.waitForTimeout(800);
+    ok((await p.locator('#ej-demo .mu-v canvas').count()) === (HAY ? 0 : 2), HAY ? 'fútbol sale animado' : 'fútbol sin archivos: queda el muñeco');
+    await p.locator('#ej-demo .mu-ver').scrollIntoViewIfNeeded(); await foto('4_futbol'); await p.click('#ej-demo .mu-ver');
+    if (HAY) await p.waitForSelector('#mu-modal .mu-dep img'); else await p.waitForTimeout(800);
+    ok((await p.locator('#mu-modal .mu-3d canvas').count()) === (HAY ? 0 : 1) && (await p.locator('#mu-modal .mu-pasos li').count()) === 3, 'la ficha del deporte tiene su dibujo y los 3 pasos'); await foto('5_ficha_futbol');
   } catch (e) { ok(false, 'el recorrido se completó: ' + e.message.split('\n')[0]); }
   await fin();
 })();
