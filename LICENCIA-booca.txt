@@ -1,0 +1,10 @@
+Animaciones de deportes (3d/v1/img/dep-*.webp)
+
+Motions and muscle data: Booca All Sports, booca.org, CC BY 4.0
+https://github.com/marcohildebrandmh-ops/booca-all-sports
+Copyright 2026 Booca, Inc. Licencia: https://creativecommons.org/licenses/by/4.0/
+Cambios hechos por FuerzaPro: fondo oscuro, músculos en naranja, otro encuadre, convertidas a imagen animada.
+Movimientos usados: torschuss, basketball, volleyball, vorhand, r101bf_gerade, in_gleiten, ka_kajak, rad_sitzen, ta_salsa.
+Pedaleo (rad_sitzen): "Dataset of Motion Capture of Cyclists", Kyriakou, Chrysanthou, Kyriakou 2024, CC BY 4.0, https://zenodo.org/records/10668611
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+El nombre y el logo de Booca no se usan como marca; solo para dar el crédito.
