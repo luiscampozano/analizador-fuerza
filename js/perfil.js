@@ -9,6 +9,7 @@ import * as hist from './historial.js';
 import * as plan from './plan.js';
 import { icono as figIcono } from './muneco.js'; // v2.70.0
 import * as consentia from './consentia.js';
+import * as anual from './anual.js'; // v2.82.0
 import * as salud from './salud.js';
 import * as nativo from './nativo.js';
 import * as U from './unidades.js';
@@ -122,7 +123,7 @@ export async function pintar() {
     <div class="pf-datos"><strong>${esc(pf.nombre || 'Tu nombre')}</strong>
       <small>${[pf.categoria, pf.gimnasio].filter(Boolean).map(esc).join(' · ') || 'Completa tu perfil'}</small>
       ${pf.bio ? `<p>${esc(pf.bio)}</p>` : ''}</div>`;
-  pintarSocial();
+  pintarSocial(); anual.pintar();
   // plan de suscripcion (solo cuando los limites aplican a esta cuenta)
   const bIA = $('pf-ia-retirar'); // v2.54.3 retirar el permiso de las funciones con IA
   if (bIA) { bIA.style.display = consentia.tienePermiso() ? '' : 'none'; bIA.onclick = () => { consentia.retirar(); bIA.style.display = 'none'; alert('Listo: la próxima vez que uses una función con IA te volveremos a pedir permiso.'); }; }

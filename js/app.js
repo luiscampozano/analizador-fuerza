@@ -43,6 +43,8 @@ import * as entrenar from './entrenar.js';
 import * as nutricion from './nutricion.js';
 import * as perfil from './perfil.js';
 import * as nube from './nube.js';
+import * as version from './version.js'; // v2.82.0 aviso de versión nueva
+import * as anual from './anual.js'; // v2.82.0 resumen del año
 import * as comunidad from './comunidad.js';
 import * as bienvenida from './bienvenida.js';
 import * as tour from './tour.js';
@@ -53,7 +55,7 @@ import * as vista3d from './vista3d.js';
 import * as consentia from './consentia.js';
 import * as salud from './salud.js';
 
-const VERSION = '2.81.1';
+const VERSION = '2.82.0';
 // v2.48.1 app de iPhone: que se sienta como app y no como página web (sin zoom al tocar campos, sin rebote ni arrastre)
 if (/FuerzaProiOS/.test(navigator.userAgent || '')) {
   const vp = document.querySelector('meta[name="viewport"]');
@@ -77,6 +79,7 @@ const reanalizados = new WeakSet();
 let cancelar = false;
 
 // ------------------------------------------------------------------ navegacion
+let versionLista = false;
 function vista(id) {
   if (id !== 'v-vivo') vivo.detener();
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === id));
@@ -88,6 +91,7 @@ function vista(id) {
   if (id === 'v-nutricion') nutricion.pintar();
   if (id === 'v-perfil') perfil.pintar();
   if (id === 'v-comunidad') comunidad.pintar();
+  if (versionLista) version.pintar(); // el aviso se esconde durante un análisis
 }
 document.querySelectorAll('.nav button').forEach((b) => b.addEventListener('click', () => {
   if ($('v-progreso').classList.contains('active')) return;
@@ -1597,9 +1601,10 @@ function analizarDesdeEntreno({ ej: id, kg, serie, nombre }) {
   comunidad.iniciar({ vista, porId: POR_ID, guardarRutina: (n, ejs) => entrenar.guardarRutina(n, ejs) });
   perfil.iniciar({ vista, version: VERSION, porId: POR_ID, abrirProgreso: (e) => entrenar.abrirProgreso(e), abrirEstadisticas: (dias) => entrenar.abrirEstadisticas(dias), miniMusculos: (c) => entrenar.pintarMiniMusculos(c), abrirEjercicios: () => entrenar.abrirEjercicios(),
     abrirSerie: (id) => abrirSerie(id, 'v-perfil'), alias: () => comunidad.aliasPropio(), verPerfil: (a) => comunidad.verPerfil(a) });
+  try { anual.iniciar({ porId: POR_ID, alias: () => comunidad.aliasPropio() }); } catch (e) { console.warn(e); } // v2.82.0
   document.querySelectorAll('[data-volver]').forEach((b) => (b.onclick = () => vista(b.dataset.volver)));
   entrenar.iniciar({ ejercicios: EJERCICIOS, porId: POR_ID, vista, analizar: analizarDesdeEntreno, abrirSerie: (id) => abrirSerie(id, 'v-entrenar'), recalcularPeso: recalcularConPeso, abrirActividad: (id) => abrirActividad(id, 'v-entrenar'), analizable: (id) => !!tipoActividad(POR_ID[id]), compartir: (en, recs, img) => comunidad.compartir(en, recs, img), compartido: (id) => comunidad.compartido(id), alias: () => comunidad.aliasPropio(), aviso }).then(() => {
-    entrenar.alCambiarVista('v-entrenar');
+    entrenar.alCambiarVista((document.querySelector('.view.active') || {}).id || 'v-entrenar'); // v2.82.0 al actualizar se vuelve a la pestaña en que estaba
     // nube: al recibir cambios de otro dispositivo se repinta lo que este a la vista
     nube.iniciar({
       alCambiar: async () => {
@@ -1627,5 +1632,7 @@ function analizarDesdeEntreno({ ej: id, kg, serie, nombre }) {
     a.style.display = 'block'; a.classList.add('ok');
   }
   if (!('VideoEncoder' in window) && !('MediaRecorder' in window)) aviso('Tu navegador no puede crear el video con telemetría, pero sí el análisis. Usa Chrome actualizado.');
+  const viendo = (id) => $(id).classList.contains('active');
+  try { version.iniciar({ version: VERSION, vista, ocupado: () => viendo('v-progreso') || viendo('v-vivo') || (!!archivo && viendo('v-form')) }); versionLista = true; } catch (e) { console.warn(e); }
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

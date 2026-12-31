@@ -501,6 +501,8 @@
       <section class="card pf-cab"><div id="pf-cabecera" class="pf-cabecera"></div><button type="button" class="btn-sec" id="pf-editar">Editar</button>
         <button type="button" class="btn-sec pf-engrane" id="pf-ajustes" aria-label="Ajustes, cuenta y respaldo">⚙️</button>
         <div id="pf-social" class="pf-social"></div></section>
+      <!-- v2.82.0 resumen del año: solo del 31 de diciembre al 31 de enero y si hay datos -->
+      <button type="button" class="pf-anual" id="pf-anual" style="display:none" data-sin-traducir></button>
       <!-- v2.57.0 músculos de la semana en pequeño; al tocar se abre Estadísticas en 7 días -->
       <button type="button" class="card pf-musc" id="pf-musc" aria-describedby="pf-musc-txt">
         <span class="pf-musc-cab"><b>💪 Músculos · últimos 7 días</b><small>Ver ›</small></span>
@@ -679,6 +681,23 @@
       </div>
       <button type="button" class="btn-primary" id="tj-listo" style="width:100%;margin-top:10px">Listo</button>
     </div>
+  </div>
+  <!-- v2.82.0 «Tu año en FuerzaPro» (js/anual.js) -->
+  <div id="anual" class="modal tj-modal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="an-titulo" data-sin-traducir>
+    <div class="tj-caja">
+      <div class="tj-cab"><div><h3 id="an-titulo"></h3><p class="hint" id="an-sub"></p></div><button type="button" class="tj-x" id="an-cerrar" aria-label="Cerrar / Close">✕</button></div>
+      <div class="tj-carrusel" id="an-carrusel"></div>
+      <div class="tj-puntos" id="an-puntos"></div>
+      <p class="tj-nombre" id="an-nombre"></p>
+      <button type="button" class="btn-primary an-todas" id="an-todas"></button>
+      <div class="tj-acciones"><button type="button" class="btn-sec" id="an-compartir"></button><button type="button" class="btn-sec" id="an-descargar"></button></div>
+      <button type="button" class="btn-sec" id="an-listo" style="width:100%;margin-top:8px"></button>
+    </div>
+  </div>
+  <div id="anual-aviso" class="modal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="an-av-titulo" data-sin-traducir>
+    <div class="modal-caja an-av-caja"><div id="an-av-txt"></div>
+      <button type="button" class="btn-primary" id="an-av-ver" style="width:100%"></button>
+      <button type="button" class="btn-sec" id="an-av-cerrar" style="width:100%;margin-top:8px"></button></div>
   </div>
   <div id="en-ejs-modal" class="modal en-modal" style="display:none" role="dialog" aria-labelledby="en-ejs-titulo"><div class="modal-caja en-sel-caja">
     <div class="en-sec-cab"><strong id="en-ejs-titulo">Ejercicios · récords y progreso</strong><button type="button" class="btn-sec" id="en-ejs-cerrar">Cerrar</button></div>

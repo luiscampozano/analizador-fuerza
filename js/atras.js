@@ -4,7 +4,7 @@
 //   de arriba en lugar de salir de la app.
 // Para cerrar se usa el propio botón de cerrar de cada ventana (así corre su lógica de limpieza).
 const CERRAR = '[id$="-cerrar"], .tj-x, #corr-cancelar, #marca-listo';
-const SIN_BOTON = new Set(['en-hoja', 'co-hoja', 'nu-scan', 'tarjetas']); // menús chicos, cámara y tarjetas (ya tiene ✕)
+const SIN_BOTON = new Set(['en-hoja', 'co-hoja', 'nu-scan', 'tarjetas', 'anual', 'anual-aviso']); // menús chicos, cámara y tarjetas (ya tiene ✕)
 
 const abiertas = [];      // ids en orden de apertura
 let porAtras = null;      // id que se está cerrando por el gesto Atrás

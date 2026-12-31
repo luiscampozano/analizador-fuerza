@@ -8,6 +8,21 @@ versión publicada y qué quedó pendiente. Escribe en español sencillo.
 
 ## 2026-12-30
 
+### 19:08 · v2.82.0 — «Tu año en FuerzaPro» y aviso de versión nueva
+- **Pidió:** Luis: para el 31 de diciembre, un aviso a todos y en Perfil el resumen del año con tarjetas bonitas para
+  compartir; aprobó el boceto («está súper genial») y pidió también el aviso para actualizar la app sin perder nada.
+- **Hecho:** `js/anual.js`: 9 tarjetas (portada, constancia, kilos, ejercicio favorito con su 3D, músculos, pesos más altos,
+  tiempo, análisis de video y todo en una), solo las que tienen datos; compartir una o todas, descargar; español, inglés y
+  libras; todo se calcula en el teléfono. Sale solo del 31 de diciembre al 31 de enero (sirve para cada año): aviso al abrir
+  la app (una vez) y botón en Perfil. `js/version.js`: barra «Hay una versión nueva · Actualizar» al volver a la app o cada
+  30 min; no sale durante un análisis, la cámara en vivo o con un video elegido; vuelve a la misma pestaña y el
+  entrenamiento sigue abierto. Recorridos nuevos `anual` y `version`.
+- **Revisión del otro Claude:** encontró 8 puntos, todos corregidos (en libras el total salía sin convertir, las máquinas
+  asistidas salían como récord, se podía escribir algo mientras se actualizaba, registros dañados, etc.).
+- **Límites:** no es notificación push (falta permiso de cada persona y servidor de envío). Quien tenga abierta una versión
+  anterior a esta debe cerrar y abrir la app una vez más; desde aquí ya sale la barra.
+- **Pendiente:** notificaciones push si Luis las quiere; publicar las tarjetas del año en la Comunidad.
+
 ### 08:27 · v2.81.1 — Conteo: zancada, búlgara y encogimientos
 - **Pidió:** Luis: arreglar el conteo en esos tres ejercicios («Si»), publicando solo si suben los aciertos.
 - **Hecho:** (1) `js/ritmo.js`, el «árbitro»: mira hombros, cadera, muñecas, codos y rodillas; si 3 o más ven el mismo ritmo

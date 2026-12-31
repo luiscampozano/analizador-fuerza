@@ -343,4 +343,6 @@ export async function generar(en, opciones) {
   const d = datosTarjetas(en, opciones);
   return TIPOS.map(([id, nombre, f]) => { try { const canvas = f(d); return canvas ? { id, nombre, canvas } : null; } catch (e) { return null; } }).filter(Boolean);
 }
+// v2.82.0 piezas de dibujo para «Tu año» (js/anual.js)
+export const kit = { W, H, C, FUENTE, FRENTE, ESPALDA, lienzo, texto, caja, marca, cuerpo, emoji, fmt, kg, e1rm, cargaMuscular, logoListo, unidad: (u) => { UN = u === 'lb' ? 'lb' : 'kg'; return UN; } };
 export const aBlob = (canvas) => new Promise((ok) => canvas.toBlob(ok, 'image/png'));
